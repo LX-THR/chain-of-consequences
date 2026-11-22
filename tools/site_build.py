@@ -54,6 +54,9 @@ def build(root, rd, write, fonts, css, body, js):
         '<meta name="theme-color" content="%s" media="(prefers-color-scheme: light)">' % cfg['theme_light'],
         '<meta name="theme-color" content="%s" media="(prefers-color-scheme: dark)">' % cfg['theme_dark'],
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+        '<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">',
+        '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+        '<link rel="manifest" href="site.webmanifest">',
         '<meta property="og:type" content="website">',
         '<meta property="og:title" content="%s">' % esc(cfg['title']),
         '<meta property="og:description" content="%s">' % esc(cfg['description']),
@@ -97,6 +100,9 @@ def build(root, rd, write, fonts, css, body, js):
         write('dist/site/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
               '<url><loc>%s/</loc></url></urlset>\n' % esc(url))
     write('dist/site/.nojekyll', '')
+    write('dist/site/site.webmanifest', json.dumps({'name': cfg['title'], 'short_name': 'Chain', 'start_url': '.', 'display': 'standalone',
+        'background_color': cfg['theme_dark'], 'theme_color': cfg['theme_dark'],
+        'icons': [{'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}, {'src': 'favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}]}, ensure_ascii=False, indent=1) + '\n')
     write('dist/site/.assetsignore', '.nojekyll\n')  # Cloudflare Workers: не раздавать служебные файлы
     write('dist/site/404.html', NOT_FOUND.replace('@@CSP@@', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'"))
     print('сайт: dist/site/index.html', n // 1024, 'КБ | script', h)

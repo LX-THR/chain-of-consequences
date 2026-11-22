@@ -86,5 +86,21 @@
    600
   ],
   "unicode_range": "U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31"
+ },
+ {
+  "family": "Space Grotesk",
+  "file": "space-grotesk-pure-radical.woff2",
+  "weights": [
+   500
+  ],
+  "unicode_range": "U+20, U+41, U+43-45, U+49, U+4c, U+50, U+52, U+55"
+ },
+ {
+  "family": "Cormorant Garamond",
+  "file": "cormorant-garamond-pure-radical.woff2",
+  "weights": [
+   600
+  ],
+  "unicode_range": "U+20, U+50, U+52, U+61, U+63-65, U+69, U+6c, U+72, U+75"
  }
 ]

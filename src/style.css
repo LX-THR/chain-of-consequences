@@ -283,6 +283,25 @@ main, footer { position: relative; z-index: 1; }
 .langbtn:hover { border-color: var(--ink); }
 .seg.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
 select.langbtn { -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; padding: 0 10px; }
+/* Pure Radical — знак и связка по брендбуку: один сплошной цвет, без теней и эффектов */
+:root { --pr-ink: #0B0B0C; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pr-ink: #F4F2EE; } }
+:root[data-theme="dark"] { --pr-ink: #F4F2EE; }
+.pr-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pr-mark { display: block; flex: none; fill: currentColor; }
+.maker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; }
+.pr-lockup { display: inline-flex; align-items: center; gap: 13px; color: var(--pr-ink); }
+.pr-lockup .pr-mark { height: 26px; width: 22.4px; }
+.pr-word { line-height: 1; white-space: nowrap; }
+.pr-word--light { font-family: "Space Grotesk", var(--f-display); font-weight: 500; font-size: 21px; letter-spacing: .22em; margin-right: -.22em; }
+.pr-word--dark { display: none; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 23px; letter-spacing: .02em; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pr-word--light { display: none; } :root:not([data-theme="light"]) .pr-word--dark { display: inline; } }
+:root[data-theme="dark"] .pr-word--light { display: none; }
+:root[data-theme="dark"] .pr-word--dark { display: inline; }
+.maker-note { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.foot-maker { display: inline-flex; align-items: center; gap: 8px; color: var(--pr-ink); font-weight: 500; }
+.foot-maker .pr-mark { height: 20px; width: 17.2px; }
 html[lang="ka"] { --f-display: "Unbounded", "Noto Sans Georgian", "Arial", sans-serif; --f-body: "Onest", "Noto Sans Georgian", "Segoe UI", sans-serif; --f-mono: "JetBrains Mono", "Noto Sans Georgian", ui-monospace, monospace; }
 html[lang="ka"] *, html[lang="ka"] *::before, html[lang="ka"] *::after { text-transform: none !important; }
 html[lang="ka"] .flow svg g { font-size: 12px; }
