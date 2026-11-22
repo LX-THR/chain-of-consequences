@@ -1,47 +1,48 @@
 # Chain of Consequences
 
-Одностраничный сайт о том, что стоит за смартфоном: добыча, детский и
-принудительный труд, экология. Языки RU / EN / KA. Опубликован как артефакт:
-https://claude.ai/artifact/5NYUcMYqPFDsQWJxmsgini (публикация с того же
-`file_path` = `cena-ekrana.html` обновляет эту ссылку).
+Сайт о том, что стоит за смартфоном: добыча, детский и принудительный труд,
+экология. Языки RU / EN / KA. Две сборки из одних исходников:
 
-## Не читать файл целиком
+- артефакт claude.ai: https://claude.ai/artifact/5NYUcMYqPFDsQWJxmsgini
+  (публичный по ссылке; публикация `dist/cena-ekrana.html` с этим `url`);
+- самостоятельный сайт `dist/site/` для обычного хостинга (см. README.md).
 
-`cena-ekrana.html` ≈ 700 КБ, ~1550 строк, часть строк гигантские.
-Только `grep -n`, `sed -n 'A,Bp' | cut -c1-300`, точечные Python-правки.
+## Где что лежит (правь только src/)
 
-| Строки (≈) | Что там |
+| Файл | Что там |
 |---|---|
-| 1–9 | `<title>`, meta referrer, `<noscript>`-стили |
-| 10–21 | **base64-шрифты** (не открывать; менять через `tools/embed_fonts.py`) |
-| 22–567 | основной CSS: токены `:root`, тёмная тема, эффекты, `@supports` scroll-анимации |
-| 571–620 | шапка, выбор языка, панель настроек (`#gear`) |
-| 622–1255 | `<main>`: 10 глав `<section class="view" id=… data-view=…>` |
-| 1259–1553 | скрипт: `DICTS` (1272, одна строка), `NUMS` (1273), `STUDIES` (1373), `STUDIES_EN/KA` (1391–1392, одна строка каждая), `markDread`, роутер `show()` |
+| `src/body.html` | разметка: шапка, настройки, 10 глав `<section class="view" id=…>` |
+| `src/style.css` | весь CSS: токены `:root`, тёмная тема, эффекты, scroll-анимации |
+| `src/app.js` | скрипт: язык, тема, роутер `show()`, `markDread`, исследования `STUDIES` (RU) |
+| `src/i18n/en.json`, `ka.json` | переводы, ключ = нормализованная русская строка, по строке на фразу |
+| `src/i18n/nums-*.json`, `studies-*.json` | форматы чисел, переводы 16 исследований |
+| `src/head.html` | title, meta referrer, `<noscript>`-стили (артефакт) |
+| `src/site/` | `site.json` (домен, описание), `static/` (favicon) |
+| `assets/fonts/` | woff2 (OFL) + `fonts.json`; встраиваются base64 при сборке |
+| `dist/` | результат сборки, не править, в git не входит |
 
 Главы: glavnaya, telefon, dobycha, lyudi, kompanii, ekologia, budushchee,
 proverka, vyvod, istochniki.
 
-## Как устроено
+## Правила
 
-- Перевод: русский текст в разметке, `DICTS.en/ka` по нормализованной русской
-  строке; меняешь русский текст — меняй ключи в обоих словарях. `data-notr`
-  исключает узел из перевода. Язык в `localStorage['pd-lang']`, смена = перезагрузка.
-- Поиск в словарях только через `has()` (защита от `constructor`, `__proto__`).
-- Настройки из `localStorage` проходят белый список `pick()`.
-- Внешние ссылки: `target=_blank rel="noopener noreferrer"`; `innerHTML` только с `esc()`.
-- Шрифты Unbounded / Onest / JetBrains Mono / Noto Sans Georgian (OFL) встроены,
-  к Google запросов нет. Исходники и диапазоны в `assets/fonts/fonts.json`.
-- Хостинг артефактов: без внешних ресурсов, кроме cdnjs-скриптов и Google Fonts;
-  файл оборачивается в скелет (своих `<html>/<head>/<body>` нет).
+- Меняешь русский текст → поменяй ключ в `en.json` и `ka.json` (иначе фраза
+  останется по-русски). `data-notr` исключает узел из перевода.
+- Словари читать через `has()`; настройки из `localStorage` — через белый список `pick()`.
+- Внешние ссылки только https, `rel="noopener noreferrer"`; `innerHTML` только с `esc()`.
+- Никаких внешних ресурсов (CSP сайта: `default-src 'none'`, скрипт по sha256).
+  Инлайн-обработчики (`onclick=`) запрещены CSP — только `addEventListener`.
+- Артефакт: файл без `<html>/<head>/<body>`, их добавляет хостинг.
 
-## Проверка перед публикацией
+## Команды
 
 ```bash
-sh tools/check.sh            # сборка build/test, node --check, аудит безопасности
+sh tools/check.sh                 # сборка обеих версий, node --check, аудит безопасности
+python3 -I tools/check_links.py   # живы ли ссылки на источники (403 = защита от ботов)
+python3 -I tools/serve.py         # dist/site на http://127.0.0.1:8766 с заголовками из _headers
 ```
-Просмотр: превью `cena-test` из `.claude/launch.json` (localhost:8765, `build/test`).
-Регрессия по языкам: 19 `.dread`, 16 исследований, 0 кириллицы в EN/KA,
-нет горизонтальной прокрутки, консоль чистая.
+Регрессия: 19 `.dread`, 16 исследований, 0 кириллицы в EN/KA, нет горизонтальной
+прокрутки на 375px, нет нарушений CSP в консоли. Встроить сайт во фрейм нельзя
+(frame-ancestors) — проверки в iframe не работают, проверять перезагрузкой.
 
 `tools/patches/` — одноразовые скрипты прошлых правок, для истории.
