@@ -5,7 +5,8 @@
 
 - артефакт claude.ai: https://claude.ai/artifact/5NYUcMYqPFDsQWJxmsgini
   (публичный по ссылке; публикация `dist/cena-ekrana.html` с этим `url`);
-- самостоятельный сайт `dist/site/` для обычного хостинга (см. README.md).
+- сайт https://chain-of-consequences.chain-of-consequences.workers.dev
+  (Cloudflare Workers, `npm run deploy`; сборка `dist/site/`, см. README.md).
 
 ## Где что лежит (правь только src/)
 

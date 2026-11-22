@@ -97,6 +97,7 @@ def build(root, rd, write, fonts, css, body, js):
         write('dist/site/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
               '<url><loc>%s/</loc></url></urlset>\n' % esc(url))
     write('dist/site/.nojekyll', '')
+    write('dist/site/.assetsignore', '.nojekyll\n')  # Cloudflare Workers: не раздавать служебные файлы
     write('dist/site/404.html', NOT_FOUND.replace('@@CSP@@', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'"))
     print('сайт: dist/site/index.html', n // 1024, 'КБ | script', h)
 

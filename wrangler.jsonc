@@ -1,0 +1,12 @@
+// Выкладка на Cloudflare Workers (статические файлы): npm run deploy
+{
+  "name": "chain-of-consequences",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/site",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}

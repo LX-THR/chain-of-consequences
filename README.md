@@ -14,16 +14,13 @@ robots.txt, _headers, .nojekyll).
 
 ## Выкладка
 
-**Cloudflare Pages** (рекомендуется: бесплатно, HTTPS, понимает `_headers`)
-1. Аккаунт на dash.cloudflare.com → Workers & Pages → Create → Pages → Upload assets.
-2. Перетащить содержимое папки `dist/site/`. Адрес будет вида `имя.pages.dev`.
-3. Свой домен: Custom domains → Add.
+Сайт: https://chain-of-consequences.chain-of-consequences.workers.dev
+(Cloudflare Workers, статические файлы; настройки в `wrangler.jsonc`).
 
-**Netlify**: app.netlify.com/drop, перетащить `dist/site/`. `_headers` тоже работает.
+```bash
+npm run deploy      # проверки + выкладка (нужен вход: npx wrangler login)
+```
 
-**GitHub Pages**: бесплатно, но свои заголовки не задать; остаётся защита из
-`<meta>` (CSP без `frame-ancestors`). Подходит, если нужен репозиторий на GitHub.
-
-После выкладки: впишите адрес в `src/site/site.json` → `"url"`, пересоберите
-и загрузите снова — появятся canonical, og:url и sitemap.xml. Проверка
-заголовков: https://securityheaders.com, https://developer.mozilla.org/en-US/observatory
+Заголовки защиты задаются в `_headers` (генерирует `tools/site_build.py`).
+Проверка после выкладки: https://securityheaders.com,
+https://developer.mozilla.org/en-US/observatory

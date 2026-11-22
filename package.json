@@ -5,7 +5,7 @@
   "scripts": {
     "build": "python3 -I tools/build.py",
     "check": "sh tools/check.sh",
-    "deploy": "sh tools/check.sh && wrangler pages deploy dist/site --project-name chain-of-consequences --branch main"
+    "deploy": "sh tools/check.sh && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.166.0"
