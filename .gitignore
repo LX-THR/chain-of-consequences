@@ -3,3 +3,5 @@ dist/
 *.plan.json
 __pycache__/
 .claude/settings.local.json
+node_modules/
+.wrangler/

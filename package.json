@@ -1,0 +1,13 @@
+{
+  "name": "chain-of-consequences",
+  "private": true,
+  "description": "Chain of Consequences — статический сайт",
+  "scripts": {
+    "build": "python3 -I tools/build.py",
+    "check": "sh tools/check.sh",
+    "deploy": "sh tools/check.sh && wrangler pages deploy dist/site --project-name chain-of-consequences --branch main"
+  },
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  }
+}
