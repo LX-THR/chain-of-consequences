@@ -7,6 +7,7 @@
   (публичный по ссылке; публикация `dist/cena-ekrana.html` с этим `url`);
 - сайт https://chain-of-consequences.chain-of-consequences.workers.dev
   (Cloudflare Workers, `npm run deploy`; сборка `dist/site/`, см. README.md).
+- репозиторий (приватный): https://github.com/LX-THR/chain-of-consequences, ветка main.
 
 ## Где что лежит (правь только src/)
 
