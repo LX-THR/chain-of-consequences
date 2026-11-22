@@ -1,0 +1,145 @@
+[
+ {
+  "name": "UNICEF: ≈40,000 children in southern DR Congo's mines",
+  "method": "An estimate based on field programs in Katanga",
+  "claim": "About 40,000 children worked in mines in southern DR Congo",
+  "checked": "Amnesty and the US Department of Labor use the figure independently; since 2009 the Department has listed DR Congo cobalt among goods produced with child labor",
+  "weak": "The estimate is 12 years old, the method is undisclosed, and there is no newer comparable data",
+  "verdict": "With caveats"
+ },
+ {
+  "name": "Amnesty: “This is what we die for”",
+  "who": "Amnesty International and Afrewatch, 2016",
+  "method": "Interviews with 87 miners (17 children) at five mine sites, supply tracing, requests to companies",
+  "claim": "Cobalt mined with child labor enters the supply chains of major brands",
+  "checked": "Company responses were published; Apple disclosed its smelters, Samsung SDI started an investigation",
+  "weak": "Small sample; the link is traced to the refiner, not to a specific phone",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "Amnesty: evictions in Kolwezi",
+  "who": "Amnesty International and IBGDH, 2023",
+  "method": "More than 130 interviews at six mining projects, two field visits, requests to companies",
+  "claim": "The expansion of copper-cobalt mines comes with forced evictions",
+  "checked": "Company responses are published in the annex; findings reported by Al Jazeera and Mining.com",
+  "weak": "A human rights group's report, not a court ruling; we did not study the companies' positions in detail",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "RAID: subcontracting at industrial mines",
+  "who": "RAID and CAJJ, 2021",
+  "method": "A 28-month study around Kolwezi, interviews with workers",
+  "claim": "Up to 57% of 26,455 workers at the five largest mines were hired through subcontractors, which drives abuses",
+  "checked": "The figures appear on RAID's site and in BHRRC summaries",
+  "weak": "Summaries differ on the number of mines and interviews (5 or 6 mines); we did not read the full text line by line",
+  "verdict": "With caveats"
+ },
+ {
+  "name": "ASPI: “Uyghurs for Sale”",
+  "who": "Australian Strategic Policy Institute, 2020",
+  "method": "Open Chinese documents, state media, satellite imagery, supplier data",
+  "claim": "27 factories used transferred Uyghurs; links to 83 brands",
+  "checked": "The list of brands and their responses was compiled by the independent BHRRC",
+  "weak": "ASPI is partly funded by governments; the allegation concerns subcontractors",
+  "verdict": "With caveats"
+ },
+ {
+  "name": "Suicides at Foxconn",
+  "who": "Jenny Chan, Pun Ngai",
+  "method": "Field interviews and analysis of working conditions",
+  "claim": "18 attempts, 14 deaths in 2010",
+  "checked": "Matches AP reporting from the same year",
+  "weak": "The suicide rate was below China's average; the link to work is an interpretation",
+  "verdict": "With caveats"
+ },
+ {
+  "name": "UN Group of Experts: M23 and Rubaya",
+  "who": "UN Security Council, 2024–2025",
+  "method": "Field investigations, documents, testimony",
+  "claim": "M23 controls >15% of the world's tantalum and collects ≥$800,000 a month",
+  "checked": "$300,000 covers coltan only, $800,000 includes other metals. Bellingcat confirms M23 control in 2026",
+  "weak": "The group's tax income, not the value of output",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "Cobalt in the bodies of Katanga residents",
+  "who": "Banza et al., Environmental Research, 2009",
+  "method": "Urine samples from 351 people, 17 elements, mass spectrometry, a control group 400 km away",
+  "claim": "Cobalt above the reference level in 53% of adults and 87% of children living within 3 km of mines",
+  "checked": "A 2018 study in Nature Sustainability (Kolwezi) confirmed high exposure and found DNA damage in children",
+  "weak": "The authors left exposure pathways and health effects for further research",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "Mining and birth defects",
+  "who": "Van Brusselen et al., Lancet Planetary Health, 2020",
+  "method": "Case-control study, 138 cases and 108 controls, 2013–2015",
+  "claim": "A father's work in mining is linked to a 5.5× risk of defects",
+  "checked": "Published in the peer-reviewed Lancet journal; summarized by BHRRC",
+  "weak": "Small sample, wide range (1.2–25), mechanism not proven",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "WHO: children and digital dumpsites",
+  "who": "WHO, 2021",
+  "method": "Literature review and an estimate of groups at risk",
+  "claim": "Up to 18 million children in the informal sector and 2.9–12.9 million women at risk",
+  "checked": "A later WHO page clarified that the figure for women is a range",
+  "weak": "A group at risk, not a count of people working at dumps",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "Indonesian court: damage from tin",
+  "who": "Jakarta Corruption Court, 2024",
+  "method": "Calculation by environmental scientist Bambang Hero Saharjo (IPB), adopted by the court",
+  "claim": "Environmental damage from illegal mining in PT Timah's area: 271 trillion rupiah",
+  "checked": "The figure matches in Tempo, Mongabay Indonesia and Katadata",
+  "weak": "The calculation is being challenged in higher courts; it is an estimate, not a measurement",
+  "verdict": "With caveats"
+ },
+ {
+  "name": "Global E-waste Monitor 2024",
+  "who": "ITU and UNITAR (UN), 2024",
+  "method": "Country statistics, trade data, models",
+  "claim": "62 Mt of e-waste in 2022, 22.3% recycled; 82 Mt by 2030",
+  "checked": "Matches across ITU and UNITAR pages; $62 billion is the lost share of $91 billion",
+  "weak": "Many countries keep no records; data are modeled",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "A smartphone's carbon footprint",
+  "who": "Deloitte, GSMA, JRC",
+  "method": "Life cycle assessment",
+  "claim": "80–95% of emissions come from manufacturing",
+  "checked": "Three independent sources agree",
+  "weak": "Deloitte is a consultancy, not a scientific journal; phone models differ",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "Subsidence of the Salar de Atacama",
+  "who": "University of Chile, IEEE TGRS, 2024",
+  "method": "Satellite radar interferometry, SAOCOM-1",
+  "claim": "An area near the mining zone is sinking 1–2 cm a year",
+  "checked": "Peer-reviewed journal; reported by Reuters and Mongabay",
+  "weak": "Albemarle denies a link; the zone is ≈8×5 km; summaries differ on observation dates",
+  "verdict": "Reliable"
+ },
+ {
+  "name": "IEA: demand for critical minerals",
+  "who": "IEA, 2025 and 2026",
+  "method": "Scenario modeling",
+  "claim": "Lithium demand by 2040: ×5 (2025), ×3 (2026)",
+  "checked": "Both reports are on the IEA website; the lower forecast is explained by LFP batteries",
+  "weak": "A scenario, not a fact; revised every year",
+  "verdict": "Forecast"
+ },
+ {
+  "name": "WEEE Forum: 5.3 billion phones",
+  "who": "WEEE Forum and UNITAR, 2022",
+  "method": "Trade data and household surveys",
+  "claim": "5.3 billion phones went out of use in 2022, ≈16 billion in total",
+  "checked": "Matches the UNITAR press release and media coverage",
+  "weak": "A one-year projection, not a measurement; many phones are kept at home",
+  "verdict": "With caveats"
+ }
+]
