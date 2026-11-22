@@ -19,6 +19,8 @@
 | `src/i18n/en.json`, `ka.json` | переводы, ключ = нормализованная русская строка, по строке на фразу |
 | `src/i18n/nums-*.json`, `studies-*.json` | форматы чисел, переводы 16 исследований |
 | `src/head.html` | title, meta referrer, `<noscript>`-стили (артефакт) |
+| `src/project.json` | контакт для сообщений об ошибках (пусто — строки нет) |
+| `src/templates/topic.html` | шаблон новой темы с подписью Pure Radical и инструкцией |
 | `src/site/` | `site.json` (домен, описание), `static/` (favicon) |
 | `assets/brand/` | логотип Pure Radical (знак SVG, favicon); знак вставлен в `body.html` как `<symbol id="pr-mark">` |
 | `assets/fonts/` | woff2 (OFL) + `fonts.json`; встраиваются base64 при сборке |
@@ -52,7 +54,9 @@ python3 -I tools/serve.py         # dist/site на http://127.0.0.1:8766 с за
 
 ## Логотип Pure Radical (компания-автор)
 
-Связка над заголовком главной (`.maker`) и строка в подвале (`.foot-maker`).
+Связка над заголовком главной (`.maker`), строка в подвале (`.foot-maker`),
+подпись темы `.pr-sig` (знак + «Раздел N · …», в каждой теме) и блок «О проекте»
+(`.about`) в конце «Источников».
 Брендбук: один сплошной цвет (`--pr-ink`: #0B0B0C светлая / #F4F2EE тёмная), без
 теней и эффектов; знак ≈ 1,7 высоты заглавных, отступ 0,5 высоты знака; знак
 < 24 px — без названия. Светлая тема: «PURE RADICAL» Space Grotesk 500, 0.22em;

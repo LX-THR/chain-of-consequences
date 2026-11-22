@@ -1,0 +1,31 @@
+<!--
+  Шаблон новой темы (раздела) Chain of Consequences.
+  Как добавить тему:
+  1. Скопировать блок <section> ниже в src/body.html перед комментарием
+     «═ СМАРТФОН: ОБЗОР ═» (или после последней темы).
+  2. Заменить id/data-view (латиница, дефисы: odezhda, elektromobil…),
+     data-section (одно слово на всю тему), номер и название в подписи.
+  3. Главы темы — такие же <section class="view" data-section="ТЕМА" …>.
+  4. На главной заменить карточку «Готовится» на ссылку <a class="topic" href="#ТЕМА">.
+  5. Каждую новую русскую фразу перевести в src/i18n/en.json и ka.json.
+  6. sh tools/check.sh, затем проверка в браузере (CLAUDE.md → «Регрессия»).
+  Подпись .pr-sig со знаком Pure Radical обязательна в первой строке темы —
+  это единая подпись всех разделов. Знак без названия: высота 16–23 px.
+-->
+<section class="view" id="TEMA" data-view="TEMA" data-section="TEMA" data-title="Обзор" hidden>
+  <div class="wrap hero-wrap">
+    <div class="ambient" aria-hidden="true"><i></i><i></i></div>
+    <div class="manifest">
+      <div class="label pr-sig"><svg class="pr-mark" role="img" aria-label="Pure Radical" focusable="false"><use href="#pr-mark"></use></svg><span>Раздел N · Название · данные на ДД.ММ.ГГГГ</span></div>
+      <h1>Что стоит за <b>…</b></h1>
+      <p class="lead">Одно-два предложения: какое привычное действие и какую цену за ним платят другие.</p>
+    </div>
+
+    <div class="block">
+      <div class="bh"><h2>Путь …</h2><span class="muted small">Звенья по порядку</span></div>
+      <ol class="steps">
+        <li><div><h3>Звено</h3><p>Коротко, что здесь происходит.</p></div><a href="#TEMA-glava">Глава →</a></li>
+      </ol>
+    </div>
+  </div>
+</section>

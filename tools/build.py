@@ -46,6 +46,23 @@ def app_js():
     return js
 
 
+def esc(s):
+    return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def body_html():
+    """body.html + строка «куда писать», если контакт задан в src/project.json."""
+    body = rd('src', 'body.html')
+    c = json.loads(rd('src', 'project.json')).get('contact', {})
+    line = ''
+    if c.get('text') and c.get('href'):
+        assert c['href'].startswith(('mailto:', 'https://')), 'contact.href: только mailto: или https://'
+        line = ('<p>Нашли ошибку или устаревшую цифру? Напишите:</p><p><a href="%s" data-notr>%s</a></p>'
+                % (esc(c['href']), esc(c['text'])))
+    assert body.count('@@CONTACT@@') == 1
+    return body.replace('@@CONTACT@@', line)
+
+
 def artifact(fonts, css, body, js):
     return (rd('src', 'head.html') + '<style>\n' + fonts + '\n</style>\n<style>\n' + css + '</style>\n'
             + body + '<script>\n' + js + '</script>\n')
@@ -59,7 +76,7 @@ def write(rel, text):
 
 
 def main():
-    fonts, css, body, js = fonts_css(), rd('src', 'style.css'), rd('src', 'body.html'), app_js()
+    fonts, css, body, js = fonts_css(), rd('src', 'style.css'), body_html(), app_js()
     n = write('dist/cena-ekrana.html', artifact(fonts, css, body, js))
     print('артефакт: dist/cena-ekrana.html', n // 1024, 'КБ')
     site = os.path.join(ROOT, 'src', 'site')
