@@ -75,8 +75,16 @@ for i, s in enumerate(scripts):
         rep('ВЫСОКИЙ', 'опасная последовательность в скрипте', str(i))
 
 # 5. личные данные и пути
+import subprocess
+try:  # почта автора берётся из git в момент запуска, а не хранится в репозитории
+    _me = subprocess.run(['git', 'config', 'user.email'], capture_output=True, text=True).stdout.strip()
+except Exception:
+    _me = ''
+if _me:
+    for m in re.finditer(re.escape(_me.split('@')[0]), h, re.I):
+        rep('ВЫСОКИЙ', 'почта/имя автора', h[max(0, m.start() - 30):m.end() + 30])
 for pat, name in [(r'[\w.+-]+@[\w-]+\.[\w.]+', 'e-mail'), (r'/home/\w+', 'локальный путь'), (r'/tmp/claude', 'путь scratchpad'),
-                  (r'vessel', 'имя пользователя'), (r'localhost', 'localhost'), (r'(?i)api[_-]?key|token|secret|password', 'секреты')]:
+                  (r'localhost', 'localhost'), (r'(?i)api[_-]?key|token|secret|password', 'секреты')]:
     for m in re.finditer(pat, h):
         rep('ВЫСОКИЙ' if name != 'localhost' else 'СРЕДНИЙ', name, h[max(0, m.start() - 30):m.end() + 30].replace('\n', ' '))
 

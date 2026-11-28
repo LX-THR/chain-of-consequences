@@ -7,6 +7,7 @@
   var LANG = (function () {
     var s = null; try { s = localStorage.getItem('pd-lang'); } catch (e) {}
     if (LANGS.indexOf(s) !== -1) return s;
+    if (s !== null) { try { localStorage.removeItem('pd-lang'); } catch (e) {} }
     var b = navigator.language || '';
     return /^ru/i.test(b) ? 'ru' : /^ka/i.test(b) ? 'ka' : 'en';
   })();
@@ -145,10 +146,10 @@
       html += '<details class="card study"' + (openAll ? ' open' : '') + '><summary>' +
         '<span class="no">' + ('0' + (i + 1)).slice(-2) + '</span>' +
         '<span class="nm"><b>' + esc(s.name) + '</b><span>' + esc(s.who) + '</span></span>' +
-        '<span class="sc ' + cls + '"><span class="dots" role="img" aria-label="' + T('Надёжность') + ' ' + s.score + T(' из 5') + '">' + dots(s.score) + '</span><em>' + esc(s.verdict) + '</em></span>' +
-        '</summary><div class="body"><dl><dt>' + T('Метод') + '</dt><dd>' + esc(s.method) + '</dd><dt>' + T('Главный вывод') + '</dt><dd>' + esc(s.claim) + '</dd>' +
-        '<dt>' + T('Что сверено') + '</dt><dd>' + esc(s.checked) + '</dd><dt>' + T('Слабые места') + '</dt><dd>' + esc(s.weak) + '</dd></dl>' +
-        '<a class="open" href="' + esc(/^https:\/\//.test(s.url) ? s.url : '#') + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' + T('Открыть оригинал ↗') + '</a></div></details>';
+        '<span class="sc ' + cls + '"><span class="dots" role="img" aria-label="' + esc(T('Надёжность')) + ' ' + s.score + esc(T(' из 5')) + '">' + dots(s.score) + '</span><em>' + esc(s.verdict) + '</em></span>' +
+        '</summary><div class="body"><dl><dt>' + esc(T('Метод')) + '</dt><dd>' + esc(s.method) + '</dd><dt>' + esc(T('Главный вывод')) + '</dt><dd>' + esc(s.claim) + '</dd>' +
+        '<dt>' + esc(T('Что сверено')) + '</dt><dd>' + esc(s.checked) + '</dd><dt>' + esc(T('Слабые места')) + '</dt><dd>' + esc(s.weak) + '</dd></dl>' +
+        '<a class="open" href="' + esc(/^https:\/\//.test(s.url) ? s.url : '#') + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' + esc(T('Открыть оригинал ↗')) + '</a></div></details>';
     });
     box.innerHTML = html;
   }
@@ -279,10 +280,10 @@
       var cur = subLinks[i];
       if (cur && !first) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
       var prevId = i > 0 ? phoneIds[i - 1] : 'glavnaya', prevT = i > 0 ? phoneViews[i - 1].getAttribute('data-title') : T('Все темы');
-      p += '<a class="prev" href="#' + prevId + '"><span class="label">' + T('← Назад') + '</span><b>' + esc(prevT) + '</b></a>';
-      if (i < phoneIds.length - 1) p += '<a class="next" href="#' + phoneIds[i + 1] + '"><span class="label">' + T('Дальше →') + '</span><b>' + esc(phoneViews[i + 1].getAttribute('data-title')) + '</b></a>';
+      p += '<a class="prev" href="#' + prevId + '"><span class="label">' + esc(T('← Назад')) + '</span><b>' + esc(prevT) + '</b></a>';
+      if (i < phoneIds.length - 1) p += '<a class="next" href="#' + phoneIds[i + 1] + '"><span class="label">' + esc(T('Дальше →')) + '</span><b>' + esc(phoneViews[i + 1].getAttribute('data-title')) + '</b></a>';
     } else {
-      p += '<a class="next" href="#telefon"><span class="label">' + T('Начать →') + '</span><b>' + T('Раздел «Смартфон»') + '</b></a>';
+      p += '<a class="next" href="#telefon"><span class="label">' + esc(T('Начать →')) + '</span><b>' + esc(T('Раздел «Смартфон»')) + '</b></a>';
     }
     pager.innerHTML = p;
     if (!first) window.scrollTo(0, 0);
