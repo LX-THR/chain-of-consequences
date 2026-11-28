@@ -18,7 +18,7 @@ robots.txt, _headers, .nojekyll).
 (Cloudflare Workers, статические файлы; настройки в `wrangler.jsonc`).
 
 ```bash
-npm run deploy      # проверки + выкладка (нужен вход: npx wrangler login)
+npm run deploy      # проверки + выкладка (ключ Cloudflare в .env, см. .env.example)
 ```
 
 Заголовки защиты задаются в `_headers` (генерирует `tools/site_build.py`).

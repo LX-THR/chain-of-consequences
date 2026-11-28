@@ -5,3 +5,9 @@ __pycache__/
 .claude/settings.local.json
 node_modules/
 .wrangler/
+
+# секреты: ключ Cloudflare и т.п. — никогда не коммитить
+.env
+.env.*
+!.env.example
+.dev.vars

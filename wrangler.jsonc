@@ -1,6 +1,7 @@
 // Выкладка на Cloudflare Workers (статические файлы): npm run deploy
 {
   "name": "chain-of-consequences",
+  "account_id": "c3db20655dc22655678de72bf1659b29",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist/site",
