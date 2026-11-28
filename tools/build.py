@@ -9,6 +9,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -53,6 +54,9 @@ def esc(s):
 def body_html():
     """body.html + строка «куда писать», если контакт задан в src/project.json."""
     body = rd('src', 'body.html')
+    for m in re.findall(r'<!--@include ([\w/.-]+)-->', body):  # подключаемые части (src/sections/…)
+        assert '..' not in m
+        body = body.replace('<!--@include %s-->' % m, rd('src', *m.split('/')).rstrip('\n'))
     c = json.loads(rd('src', 'project.json')).get('contact', {})
     line = ''
     if c.get('text') and c.get('href'):

@@ -7,7 +7,8 @@
     <a class="brand" href="#glavnaya"><i aria-hidden="true"></i><span class="bt">Chain of Consequences</span></a>
     <span class="sp"></span>
     <a class="t hide-s" href="#glavnaya" id="nav-home">Темы</a>
-    <a class="t" href="#telefon" id="nav-phone">Смартфон</a>
+    <a class="t" href="#telefon" id="nav-phone" data-nav-sec="phone">Смартфон</a>
+    <a class="t" href="#strany" id="nav-countries" data-nav-sec="countries">Страны</a>
     <select class="langbtn" id="lang-sel" aria-label="Язык · Language · ენა" data-notr><option value="ru">RU</option><option value="en">EN</option><option value="ka">KA</option></select>
     <button type="button" class="gear" id="gear" aria-label="Настройки отображения" aria-expanded="false" aria-controls="panel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -37,7 +38,7 @@
       <p class="hint" id="fx-hint">Определяем устройство…</p>
     </div>
   </div>
-  <nav class="subnav" id="subnav" aria-label="Главы раздела «Смартфон»" hidden>
+  <nav class="subnav" id="subnav" data-sec="phone" aria-label="Главы раздела «Смартфон»" hidden>
     <div class="wrap">
       <a href="#telefon">Обзор</a>
       <a href="#dobycha">Добыча</a>
@@ -50,6 +51,20 @@
       <a href="#istochniki">Источники</a>
     </div>
     <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+  </nav>
+  <nav class="subnav" id="subnav-countries" data-sec="countries" aria-label="Главы раздела «Страны»" hidden>
+    <div class="wrap">
+      <a href="#strany">Обзор</a>
+      <a href="#strany-klimat">Климат</a>
+      <a href="#strany-zakony">Законы</a>
+      <a href="#strany-othody">Отходы</a>
+      <a href="#strany-perenos">За счёт других</a>
+      <a href="#strany-karty">17 стран</a>
+      <a href="#strany-proverka">Проверка</a>
+      <a href="#strany-vyvod">Вывод</a>
+      <a href="#strany-istochniki">Источники</a>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
   </nav>
 </header>
 
@@ -73,13 +88,19 @@
     </div>
 
     <div class="block">
-      <div class="bh"><h2>Темы</h2><span class="muted small">Начинаем со смартфона. Остальные разделы готовятся.</span></div>
+      <div class="bh"><h2>Темы</h2><span class="muted small">Открыты два раздела, остальные готовятся.</span></div>
       <div class="topics">
         <a class="topic main" href="#telefon">
           <span class="tag t-fact">Открыт</span>
           <h3>Смартфон</h3>
           <p class="muted">Пять металлов, четыре континента, 9 глав и 16 проверенных исследований. Путь от шахты до свалки и прогноз до 2040 года.</p>
           <ul class="chain" aria-label="Цепочка"><li>Покупка</li><li>Кобальт</li><li>Шахта</li><li class="end">Ребёнок в забое</li></ul>
+          <span class="go">Открыть раздел →</span>
+        </a>
+        <a class="topic open2" href="#strany">
+          <span class="tag t-fact">Открыт</span>
+          <h3>Страны</h3>
+          <p class="muted">17 стран: кто чист у себя дома, а кто — за счёт других. Выбросы, законы, отходы и карта.</p>
           <span class="go">Открыть раздел →</span>
         </a>
         <div class="topic soon"><span class="tag t-show">Готовится</span><h3>Одежда</h3><p class="small">Хлопок, красители, фабрики.</p></div>
@@ -687,6 +708,7 @@
   </div>
 </section>
 
+<!--@include sections/strany.html-->
 <div class="wrap"><nav class="pager" id="pager" aria-label="Соседние главы"></nav></div>
 </main>
 

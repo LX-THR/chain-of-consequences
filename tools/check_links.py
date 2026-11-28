@@ -17,8 +17,10 @@ UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 
 def urls():
     found = []
-    for name in ('body.html', 'app.js'):
-        text = open(os.path.join(ROOT, 'src', name), encoding='utf-8').read()
+    sec = os.path.join(ROOT, 'src', 'sections')
+    names = ['body.html', 'app.js'] + ['sections/' + f for f in sorted(os.listdir(sec)) if f.endswith('.html')]
+    for name in names:
+        text = open(os.path.join(ROOT, 'src', *name.split('/')), encoding='utf-8').read()
         found += re.findall(r'https?://[^\s"\'<>)]+', text)
     seen, out = set(), []
     for u in found:
@@ -39,7 +41,7 @@ def check(u):
                 return u, r.status, r.geturl()
         except urllib.error.HTTPError as e:
             last = (u, e.code, '')
-            if e.code in (404, 410):
+            if e.code in (404, 410) and method == 'GET':  # некоторые сайты отвечают 404 только на HEAD
                 break
         except Exception as e:  # DNS, TLS, таймаут
             last = (u, 0, type(e).__name__ + ': ' + str(e)[:80])

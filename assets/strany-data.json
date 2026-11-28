@@ -1,0 +1,150 @@
+{
+ "ARM": {
+  "terr": 2.16,
+  "cons": 2.42,
+  "lowc": 65.9,
+  "ew": 7.8,
+  "coll": null,
+  "terr24": 2.58
+ },
+ "AZE": {
+  "terr": 3.69,
+  "cons": 3.8,
+  "lowc": 12.1,
+  "ew": 8.7,
+  "coll": 0.01,
+  "terr24": 3.8
+ },
+ "CHL": {
+  "terr": 3.84,
+  "cons": 4.27,
+  "lowc": 66.4,
+  "ew": 11.7,
+  "coll": 3.17,
+  "terr24": 3.74
+ },
+ "CHN": {
+  "terr": 8.77,
+  "cons": 7.67,
+  "lowc": 41.7,
+  "ew": 8.5,
+  "coll": 16.18,
+  "terr24": 8.74
+ },
+ "CRI": {
+  "terr": 1.85,
+  "cons": 2.96,
+  "lowc": 100.0,
+  "ew": 12.7,
+  "coll": 8.79,
+  "terr24": 1.83
+ },
+ "COD": {
+  "terr": 0.04,
+  "cons": null,
+  "lowc": 100.0,
+  "ew": 0.6,
+  "coll": null,
+  "terr24": 0.04
+ },
+ "DNK": {
+  "terr": 4.06,
+  "cons": 8.0,
+  "lowc": 91.2,
+  "ew": 22.3,
+  "coll": 60.31,
+  "terr24": 4.52
+ },
+ "EU": {
+  "terr": 5.36,
+  "cons": 7.24,
+  "lowc": 71.1,
+  "ew": 17.6,
+  "coll": 42.8,
+  "terr24": 5.36
+ },
+ "GEO": {
+  "terr": 3.18,
+  "cons": 4.1,
+  "lowc": 79.6,
+  "ew": 8.9,
+  "coll": null,
+  "terr24": 3.24
+ },
+ "GHA": {
+  "terr": 0.73,
+  "cons": 0.8,
+  "lowc": 36.2,
+  "ew": 2.2,
+  "coll": null,
+  "terr24": 0.7
+ },
+ "IND": {
+  "terr": 2.19,
+  "cons": 1.83,
+  "lowc": 26.7,
+  "ew": 2.9,
+  "coll": 1.44,
+  "terr24": 2.19
+ },
+ "IDN": {
+  "terr": 2.88,
+  "cons": 2.68,
+  "lowc": 18.1,
+  "ew": 6.9,
+  "coll": null,
+  "terr24": 2.79
+ },
+ "NOR": {
+  "terr": 6.48,
+  "cons": 6.88,
+  "lowc": 99.0,
+  "ew": 26.8,
+  "coll": 73.93,
+  "terr24": 6.63
+ },
+ "RUS": {
+  "terr": 12.27,
+  "cons": 10.11,
+  "lowc": 35.7,
+  "ew": 13.2,
+  "coll": 6.32,
+  "terr24": 12.35
+ },
+ "SWE": {
+  "terr": 3.75,
+  "cons": 5.96,
+  "lowc": 98.8,
+  "ew": 21.0,
+  "coll": 68.42,
+  "terr24": 3.78
+ },
+ "TUR": {
+  "terr": 5.54,
+  "cons": 5.47,
+  "lowc": 43.3,
+  "ew": 12.7,
+  "coll": 17.35,
+  "terr24": 5.35
+ },
+ "USA": {
+  "terr": 14.5,
+  "cons": 15.77,
+  "lowc": 43.0,
+  "ew": 21.3,
+  "coll": 56.38,
+  "terr24": 14.22
+ },
+ "WLD": {
+  "terr": 4.74,
+  "cons": 4.74,
+  "lowc": 42.6
+ },
+ "_meta": {
+  "terr": "Global Carbon Budget 2026, 2025",
+  "cons": "Global Carbon Budget 2026, 2024",
+  "lowc": "Ember 2026 via OWID, 2025 (COD/GHA/IDN 2024)",
+  "ew": "Global E-waste Monitor 2024, 2022; EU = Europe region",
+  "terr24": "Global Carbon Budget 2026, 2024 (для сравнения со следом потребления)"
+ }
+}

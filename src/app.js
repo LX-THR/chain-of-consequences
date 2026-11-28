@@ -192,7 +192,7 @@
   })(); } catch (e) {}
 
   /* время чтения каждой главы: ≈180 слов в минуту */
-  try { $$('.view[data-section="phone"]').forEach(function (v) {
+  try { $$('.view[data-section]:not([data-section="home"])').forEach(function (v) {
     var words = (v.textContent || '').trim().split(/\s+/).length;
     var min = Math.max(1, Math.round(words / 180));
     var lab = v.querySelector('.chead .label, .manifest .label');
@@ -240,16 +240,50 @@
   }
   function runOdo(root) { $$('.odo', root).forEach(function (el, n) { odo(el, n * 90); }); }
 
-  /* ── маршруты ── */
+  /* ── таблица стран: сортировка по столбцу и фильтр по группе ── */
+  try { (function () {
+    var tbl = document.getElementById('ctable'); if (!tbl) return;
+    var body = tbl.tBodies[0], dir = {};
+    $$('thead button', tbl).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = +b.getAttribute('data-k'), num = b.getAttribute('data-t') === 'n';
+        dir[k] = dir[k] === 'desc' ? 'asc' : (num ? 'desc' : 'asc');
+        var rows = Array.prototype.slice.call(body.rows);
+        rows.sort(function (x, y) {
+          var a = x.cells[k].getAttribute('data-v'), c = y.cells[k].getAttribute('data-v');
+          var r = num ? (parseFloat(a) - parseFloat(c)) : String(a).localeCompare(String(c), 'ru');
+          return dir[k] === 'asc' ? r : -r;
+        });
+        rows.forEach(function (r) { body.appendChild(r); });
+        $$('thead th', tbl).forEach(function (th, i) { th.setAttribute('aria-sort', i === k ? (dir[k] === 'asc' ? 'ascending' : 'descending') : 'none'); });
+      });
+    });
+    $$('.cfilt button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-g');
+        $$('.cfilt button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        Array.prototype.forEach.call(body.rows, function (r) { r.hidden = g !== 'all' && r.getAttribute('data-g') !== g; });
+      });
+    });
+  })(); } catch (e) {}
+
+  /* ── маршруты: несколько разделов, у каждого своё меню глав ── */
   var views = $$('.view'), ids = views.map(function (v) { return v.getAttribute('data-view'); });
-  var phoneViews = views.filter(function (v) { return v.getAttribute('data-section') === 'phone'; });
-  var phoneIds = phoneViews.map(function (v) { return v.getAttribute('data-view'); });
-  var sub = document.getElementById('subnav'), subLinks = $$('#subnav a'), pager = document.getElementById('pager'), prog = document.getElementById('prog');
-  var navHome = document.getElementById('nav-home'), navPhone = document.getElementById('nav-phone');
+  var secViews = {};
+  views.forEach(function (v) { var sc = v.getAttribute('data-section'); if (sc !== 'home') (secViews[sc] = secViews[sc] || []).push(v); });
+  var subs = $$('.subnav[data-sec]'), navSec = $$('[data-nav-sec]'), pager = document.getElementById('pager');
+  var navHome = document.getElementById('nav-home');
+  var ANCHOR = /^[A-Za-z0-9-]{1,40}$/;
   var first = true, doneT = null, navTok = 0;
   function show(id) {
-    if (ids.indexOf(id) === -1) id = ids[0];
-    var view = views[ids.indexOf(id)], isPhone = view.getAttribute('data-section') === 'phone';
+    var target = null;
+    if (ids.indexOf(id) === -1) {
+      /* якорь внутри главы (#c-nor): открыть главу и прокрутить к нему */
+      var el = ANCHOR.test(id) ? document.getElementById(id) : null;
+      var holder = el && el.closest ? el.closest('.view') : null;
+      if (holder) { target = el; id = holder.getAttribute('data-view'); } else id = ids[0];
+    }
+    var view = views[ids.indexOf(id)], sec = view.getAttribute('data-section'), list = secViews[sec] || null;
     var still = fxNow() === 'fast' || document.visibilityState !== 'visible';
     clearTimeout(doneT);
     views.forEach(function (v) {
@@ -269,24 +303,26 @@
       }
     });
     root.setAttribute('data-ch', id);
-    sub.hidden = !isPhone;
-    if (isPhone) navPhone.setAttribute('aria-current', 'page'); else navPhone.removeAttribute('aria-current');
-    if (!isPhone) navHome.setAttribute('aria-current', 'page'); else navHome.removeAttribute('aria-current');
-    subLinks.forEach(function (a) { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var activeSub = null;
+    subs.forEach(function (n) { var on = n.getAttribute('data-sec') === sec; n.hidden = !on; if (on) activeSub = n; });
+    navSec.forEach(function (a) { if (a.getAttribute('data-nav-sec') === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (sec === 'home') navHome.setAttribute('aria-current', 'page'); else navHome.removeAttribute('aria-current');
     var p = '';
-    if (isPhone) {
-      var i = phoneIds.indexOf(id);
-      prog.style.width = ((i + 1) / phoneIds.length * 100) + '%';
-      var cur = subLinks[i];
-      if (cur && !first) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
-      var prevId = i > 0 ? phoneIds[i - 1] : 'glavnaya', prevT = i > 0 ? phoneViews[i - 1].getAttribute('data-title') : T('Все темы');
+    if (list && activeSub) {
+      var i = list.indexOf(view), links = $$('a', activeSub), prog = activeSub.querySelector('.progress i');
+      links.forEach(function (a) { if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (prog) prog.style.width = ((i + 1) / list.length * 100) + '%';
+      if (links[i] && !first) links[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+      var prevId = i > 0 ? list[i - 1].getAttribute('data-view') : 'glavnaya', prevT = i > 0 ? list[i - 1].getAttribute('data-title') : T('Все темы');
       p += '<a class="prev" href="#' + prevId + '"><span class="label">' + esc(T('← Назад')) + '</span><b>' + esc(prevT) + '</b></a>';
-      if (i < phoneIds.length - 1) p += '<a class="next" href="#' + phoneIds[i + 1] + '"><span class="label">' + esc(T('Дальше →')) + '</span><b>' + esc(phoneViews[i + 1].getAttribute('data-title')) + '</b></a>';
+      if (i < list.length - 1) p += '<a class="next" href="#' + list[i + 1].getAttribute('data-view') + '"><span class="label">' + esc(T('Дальше →')) + '</span><b>' + esc(list[i + 1].getAttribute('data-title')) + '</b></a>';
     } else {
+      p += '<a class="prev" href="#strany"><span class="label">' + esc(T('Начать →')) + '</span><b>' + esc(T('Раздел «Страны»')) + '</b></a>';
       p += '<a class="next" href="#telefon"><span class="label">' + esc(T('Начать →')) + '</span><b>' + esc(T('Раздел «Смартфон»')) + '</b></a>';
     }
     pager.innerHTML = p;
-    if (!first) window.scrollTo(0, 0);
+    if (target) { var tg = target; setTimeout(function () { tg.scrollIntoView({ block: 'start' }); }, first ? 60 : 0); }
+    else if (!first) window.scrollTo(0, 0);
     first = false;
   }
   window.addEventListener('hashchange', function () { show((location.hash || '').slice(1)); });
