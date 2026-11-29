@@ -341,7 +341,7 @@
       if (sel) sel.classList.remove('sel');
       sel = el; el.classList.add('sel'); el.parentNode.appendChild(el);
       var iso = el.getAttribute('data-i'), r = byIso[iso];
-      var h = '<h3>' + esc(nameOf(el)) + '</h3>';
+      var h = '<h3><i class="fl f-' + esc(iso.toLowerCase()) + '" aria-hidden="true"></i>' + esc(nameOf(el)) + '</h3>';
       if (!r) h += '<p class="muted small">' + esc(T('нет данных')) + '</p>';
       else {
         h += '<p class="muted small">' + esc(norm(r.cells[1].textContent)) + (el.hasAttribute('data-eu') ? ' · ' + esc(T('Член Евросоюза')) : '') + '</p><dl>';
@@ -361,7 +361,7 @@
       var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
       if (!el) { hideTip(); return; }
       var c = cellOf(el.getAttribute('data-i'), cur), rc = box.getBoundingClientRect();
-      tip.textContent = nameOf(el) + ' · ' + (c ? norm(c.textContent) : T('нет данных'));
+      tip.innerHTML = '<i class="fl f-' + esc(el.getAttribute('data-i').toLowerCase()) + '" aria-hidden="true"></i>' + esc(nameOf(el) + ' · ' + (c ? norm(c.textContent) : T('нет данных')));
       tip.style.left = (e.clientX - rc.left) + 'px'; tip.style.top = (e.clientY - rc.top) + 'px';
       tip.hidden = false;
     });
@@ -446,6 +446,242 @@
     function up(e) { delete pts[e.pointerId]; last = null; if (!ptsList().length) drag = false; }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     paint('terr');
+  })(); } catch (e) {}
+
+  /* ── «Страны»: интерактивы (из чего свет, гора техники, поток отходов, счётчик, пластик ЕС, гонка, лес, своя страна) ── */
+  try { (function () {
+    var wd = document.getElementById('wdata'), tpl = document.getElementById('csel-tpl'); if (!wd || !tpl) return;
+    var W = JSON.parse(wd.getAttribute('data-j'));
+    var rowOf = {}; $$('#ctable tbody tr').forEach(function (r) { rowOf[r.getAttribute('data-i')] = r; });
+    var DEC = LANG === 'en' ? '.' : ',', GRP = LANG === 'en' ? ',' : ' ';
+    function fmt(v, d) { var p = Math.abs(v).toFixed(d).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, GRP); return (v < 0 && +p.join('.') !== 0 ? '−' : '') + p.join(DEC); }
+    function nm(k) { if (k === 'WORLD') return T('Весь мир'); var r = rowOf[k]; return r ? norm(r.cells[0].textContent) : k; }
+    function cv(k, m) { var r = rowOf[k], c = r && r.querySelector('[data-m="' + m + '"]'); if (!c) return null; var v = parseFloat(c.getAttribute('data-v')); return isNaN(v) || v === -999 ? null : v; }
+    function ct(k, m) { var r = rowOf[k], c = r && r.querySelector('[data-m="' + m + '"]'); return c ? norm(c.textContent) : '—'; }
+    function flag(k) { return k === 'WORLD' ? '' : '<i class="fl f-' + esc(k.toLowerCase()) + '" aria-hidden="true"></i>'; }
+    function fast() { return fxNow() === 'fast'; }
+    var opts = Array.prototype.slice.call(tpl.options).map(function (o) { return [o.value, norm(o.textContent)]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1], LANG); });
+    function fillSel(box, withWorld, onch, def) {
+      var sel = box.querySelector('.csel select'), fl = box.querySelector('.csel .fl');
+      sel.innerHTML = '';
+      if (withWorld) sel.appendChild(new Option(T('Весь мир'), 'WORLD'));
+      opts.forEach(function (o) { sel.appendChild(new Option(o[1], o[0])); });
+      sel.value = def || sel.getAttribute('data-def');
+      function upd() {
+        if (fl) { fl.className = 'fl f-' + sel.value.toLowerCase(); fl.hidden = sel.value === 'WORLD'; }
+        $$('.quick button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === sel.value)); });
+        onch(sel.value);
+      }
+      sel.addEventListener('change', upd);
+      $$('.quick button', box).forEach(function (b) { b.addEventListener('click', function () { sel.value = b.getAttribute('data-k'); upd(); }); });
+      upd();
+    }
+    function once(el, fn) { /* один раз, когда блок впервые виден на экране */
+      if (!('IntersectionObserver' in window)) { fn(); return; }
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); fn(); } }, { threshold: 0.35 });
+      io.observe(el);
+    }
+
+    /* из чего электричество */
+    (function () {
+      var box = document.querySelector('.mixw'); if (!box) return;
+      var names = $$('.mixlg span', box).map(function (s) { return norm(s.textContent); });
+      var rows = $$('.mixr', box);
+      function paint(row, k) {
+        var d = W[k], mix = d && d[1];
+        row.querySelector('.mixn').innerHTML = flag(k) + esc(nm(k)) + (d && d[2] ? ' <small>' + esc(String(d[2])) + '</small>' : '');
+        row.classList.toggle('nodata', !mix);
+        $$('.mx', row).forEach(function (s, i) {
+          var v = mix ? mix[i] : 0;
+          s.style.setProperty('--w', v + '%'); s.title = names[i] + ': ' + fmt(v, 1) + '%';
+        });
+        row.setAttribute('data-nd', T('нет данных'));
+      }
+      paint(rows[1], 'WORLD');
+      fillSel(box, false, function (k) { paint(rows[0], k); });
+    })();
+
+    /* счётчик электроотходов, пока открыта глава */
+    (function () {
+      var tk = document.querySelector('.ticker'); if (!tk) return;
+      var out = tk.querySelector('.tk-n'), rate = +tk.getAttribute('data-rate'), view = tk.closest('.view'), t0 = null;
+      setInterval(function () {
+        if (view.hidden || document.hidden) { t0 = null; return; }
+        if (t0 === null) t0 = Date.now();
+        out.textContent = fmt((Date.now() - t0) / 1000 * rate, 0);
+      }, 200);
+    })();
+
+    /* гора техники */
+    (function () {
+      var box = document.querySelector('.pilew'); if (!box) return;
+      var pile = box.querySelector('.pile'), txt = box.querySelector('.pile-t'), sc = box.querySelector('.pile-scale'), inp = document.getElementById('pile-n'), cur;
+      function draw(k) {
+        cur = k;
+        var n = Math.max(1, Math.min(12, parseInt(inp.value, 10) || 1)), ew = cv(k, 'ew'), coll = cv(k, 'coll');
+        if (ew === null) { pile.innerHTML = ''; txt.textContent = T('Для этой страны нет данных'); sc.textContent = ''; return; }
+        var kg = ew * n, unit = Math.max(1, Math.ceil(kg / 140)), cnt = Math.max(1, Math.round(kg / unit)), ok = coll === null ? 0 : Math.round(cnt * coll / 100);
+        var h = '';
+        for (var i = 0; i < cnt; i++) h += '<svg class="pi' + (i < ok ? ' ok' : '') + '" style="--i:' + i + '"><use href="#ic' + ((i * 7 + 3) % 6) + '"></use></svg>';
+        pile.innerHTML = h;
+        var s = coll === null ? T('В стране «%c» не ведут учёт собранных электроотходов: куда девается вся эта техника, неизвестно.')
+          : n === 1 ? T('Один человек в стране «%c» за год выбрасывает около %k кг техники. Официально собирают %s кг, остальное — неизвестно где.')
+          : T('Ваша семья из %n человек в стране «%c» за год выбрасывает около %k кг техники. Официально собирают %s кг, остальное — неизвестно где.');
+        txt.textContent = s.replace('%n', n).replace('%c', nm(k)).replace('%k', fmt(kg, kg < 10 ? 1 : 0)).replace('%s', fmt(kg * (coll || 0) / 100, kg * (coll || 0) / 100 < 10 ? 1 : 0));
+        sc.textContent = T('1 значок = %k кг').replace('%k', unit);
+      }
+      inp.addEventListener('input', function () { draw(cur); });
+      fillSel(box, false, draw);
+    })();
+
+    /* поток: сколько собрано и сколько пропало */
+    (function () {
+      var box = document.querySelector('.ewflow'); if (!box) return;
+      var svg = box.querySelector('.flowsvg'), st = { c: 0, t: 0 }, anim = 0;
+      function tons(v) { return v >= 1000 ? fmt(v / 1000, 1) + ' ' + T('млн т') : fmt(v, v < 10 ? 1 : 0) + ' ' + T('тыс. т'); }
+      function render(c, tot, nd) {
+        var H = 200, y0 = 30, g = 14, h1 = Math.max(nd ? 0 : 3, H * c), h2 = H - h1, x0 = 46, x1 = 520;
+        var r1y = y0 - g / 2, r2y = r1y + h1 + g;
+        function rib(ya, yb, h, cls) { return '<path class="' + cls + '" d="M' + x0 + ' ' + ya + 'C' + (x0 + 200) + ' ' + ya + ' ' + (x1 - 200) + ' ' + yb + ' ' + x1 + ' ' + yb + 'L' + x1 + ' ' + (yb + h) + 'C' + (x1 - 200) + ' ' + (yb + h) + ' ' + (x0 + 200) + ' ' + (ya + h) + ' ' + x0 + ' ' + (ya + h) + 'z"></path>'; }
+        var s = '<rect class="fl-n" x="26" y="' + y0 + '" width="20" height="' + H + '"></rect>';
+        if (!nd) s += rib(y0, r1y, h1, 'fl-ok') + '<rect class="fl-okn" x="' + x1 + '" y="' + r1y + '" width="20" height="' + h1 + '"></rect>';
+        s += rib(y0 + h1, nd ? r1y : r2y, h2, 'fl-lost') + '<rect class="fl-lostn" x="' + x1 + '" y="' + (nd ? r1y : r2y) + '" width="20" height="' + h2 + '"></rect>';
+        s += '<text x="26" y="' + (y0 - 10) + '" class="fl-t">' + esc(T('Выброшено')) + ' · ' + esc(tons(tot)) + '</text>';
+        if (!nd) s += '<text x="' + (x1 - 8) + '" y="' + (r1y + Math.max(h1 / 2, 6) + 4) + '" text-anchor="end" class="fl-t ok">' + esc(T('Собрано и переработано официально')) + ' · ' + fmt(c * 100, 1) + '%</text>';
+        s += '<text x="' + (x1 - 8) + '" y="' + ((nd ? r1y : r2y) + h2 / 2 + 4) + '" text-anchor="end" class="fl-t lost">' + esc(nd ? T('Учёт не ведётся') : T('Неизвестно куда')) + (nd ? '' : ' · ' + fmt((1 - c) * 100, 1) + '%') + '</text>';
+        svg.innerHTML = s;
+      }
+      function draw(k) {
+        var d = W[k], tot = d && d[4], doc = d && d[5], nd = doc === null || doc === undefined;
+        if (!tot) { svg.innerHTML = '<text x="320" y="130" text-anchor="middle" class="fl-t">' + esc(T('Для этой страны нет данных')) + '</text>'; st = { c: 0, t: 0 }; return; }
+        var c = nd ? 0 : Math.min(1, doc / tot), from = { c: st.c, t: st.t || tot }, t0 = performance.now();
+        cancelAnimationFrame(anim);
+        if (fast()) { st = { c: c, t: tot }; render(c, tot, nd); return; }
+        (function step(now) {
+          var q = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - q, 3);
+          st = { c: from.c + (c - from.c) * e, t: from.t + (tot - from.t) * e };
+          render(st.c, st.t, nd);
+          if (q < 1) anim = requestAnimationFrame(step);
+        })(t0);
+        setTimeout(function () { if (st.c !== c) { st = { c: c, t: tot }; render(c, tot, nd); } }, 700);
+      }
+      fillSel(box, true, draw);
+    })();
+
+    /* пластик ЕС: подложка — копия большой карты */
+    (function () {
+      var box = document.querySelector('.plast'), src = document.querySelector('.wmap .wm-g'); if (!box || !src) return;
+      var base = box.querySelector('.pm-base'), g = src.cloneNode(true), dest = {};
+      $$('.plist li', box).forEach(function (li) { var f = li.querySelector('.fl'); if (f) dest[f.className.replace(/.*f-(\w+).*/, '$1').toUpperCase()] = !li.classList.contains('nono'); });
+      $$('[data-i]', g).forEach(function (el) {
+        var i = el.getAttribute('data-i');
+        el.removeAttribute('style'); el.classList.remove('sel');
+        if (el.tagName.toLowerCase() === 'a') el.setAttribute('tabindex', '-1');
+        if (i in dest) el.classList.add(dest[i] ? 'pm-ok' : 'pm-no');
+        else if (el.hasAttribute('data-eu')) el.classList.add('pm-eu');
+      });
+      while (g.firstChild) base.appendChild(g.firstChild);
+      once(box, function () { box.classList.add('go'); });
+    })();
+
+    /* гонка выбросов */
+    (function () {
+      var box = document.querySelector('.race'); if (!box) return;
+      var R = JSON.parse(box.getAttribute('data-r')), y0 = R.y0, N = R.w.length, codes = Object.keys(R.s), TOP = 10, RH = 30;
+      var bars = box.querySelector('.race-bars'), yl = box.querySelector('.race-y'), wl = box.querySelector('.race-w'), rg = box.querySelector('.race-r'), pb = box.querySelector('.race-play');
+      bars.style.height = TOP * RH + 'px';
+      var el = {};
+      codes.forEach(function (c) {
+        var d = document.createElement('div'); d.className = 'rb';
+        d.innerHTML = '<span class="rb-n">' + flag(c) + esc(nm(c)) + '</span><span class="rb-t"><i></i></span><b></b>';
+        bars.appendChild(d); el[c] = d;
+      });
+      function at(arr, yf) { var i = Math.max(0, Math.min(N - 1, Math.floor(yf - y0))), j = Math.min(N - 1, i + 1), f = yf - y0 - i; return arr[i] + (arr[j] - arr[i]) * Math.max(0, Math.min(1, f)); }
+      function draw(yf) {
+        var vals = codes.map(function (c) { return [c, at(R.s[c], yf)]; }).sort(function (a, b) { return b[1] - a[1]; });
+        var mx = vals[0][1] || 1, w = at(R.w, yf);
+        vals.forEach(function (v, r) {
+          var d = el[v[0]];
+          d.style.transform = 'translateY(' + Math.min(r, TOP) * RH + 'px)';
+          d.style.opacity = r < TOP ? 1 : 0;
+          d.querySelector('.rb-t i').style.width = (v[1] / mx * 100) + '%';
+          d.querySelector('b').textContent = fmt(v[1], v[1] < 10 ? 1 : 0) + ' · ' + fmt(w ? v[1] / w * 100 : 0, 0) + '%';
+        });
+        yl.textContent = Math.floor(yf); wl.textContent = T('Весь мир: %v млрд т').replace('%v', fmt(w, 0));
+      }
+      var playing = false, last = 0, yf = 2025;
+      function stop() { playing = false; pb.textContent = '▶'; pb.setAttribute('aria-label', T('Запустить')); }
+      function tick(now) {
+        if (!playing) return;
+        yf = Math.min(2025, yf + (now - last) / 1000 * 9); last = now;
+        rg.value = Math.floor(yf); draw(yf);
+        if (yf >= 2025) stop(); else requestAnimationFrame(tick);
+      }
+      function play() {
+        if (fast()) { yf = 2025; rg.value = 2025; draw(yf); return; }
+        if (yf >= 2025) yf = 1850;
+        playing = true; pb.textContent = '❚❚'; pb.setAttribute('aria-label', T('Пауза')); last = performance.now(); requestAnimationFrame(tick);
+      }
+      pb.addEventListener('click', function () { if (playing) stop(); else play(); });
+      rg.addEventListener('input', function () { stop(); yf = +rg.value; draw(yf); });
+      draw(2025);
+      once(box, function () { if (!fast()) { yf = 1850; play(); } });
+    })();
+
+    /* тающий лес */
+    (function () {
+      var box = document.querySelector('.sq'); if (!box) return;
+      var s0 = box.querySelector('.sq0'), s1 = box.querySelector('.sq1'), yl = box.querySelector('.sqy'), txt = box.querySelector('.sqtxt'), YRS = [2000, 2010, 2015, 2020, 2025], tm = [];
+      function draw(k) {
+        tm.forEach(clearTimeout); tm = [];
+        var fs = W[k] && W[k][3];
+        if (!fs) { txt.textContent = T('Для этой страны нет данных'); s0.style.transform = s1.style.transform = 'scale(0)'; yl.textContent = ''; return; }
+        var mx = Math.max.apply(null, fs), sc = function (a) { return 'scale(' + Math.sqrt(a / mx) + ')'; };
+        var dA = fs[4] - fs[0], p = dA / fs[0] * 100;
+        box.classList.toggle('loss', dA < 0);
+        s0.style.transform = sc(fs[0]);
+        var parts = [];
+        if (Math.abs(p) < 0.5) parts.push(T('Площадь лесов почти не изменилась.'));
+        else {
+          parts.push(T(dA < 0 ? 'С 2000 по 2025 год лесов стало меньше на %a млн га (%p).' : 'С 2000 по 2025 год лесов стало больше на %a млн га (%p).')
+            .replace('%a', fmt(Math.abs(dA), Math.abs(dA) < 1 ? 2 : 1)).replace('%p', (p > 0 ? '+' : '') + fmt(p, 1) + '%'));
+          parts.push(T('Это в среднем %f футбольных полей в день.').replace('%f', fmt(Math.abs(dA) * 1e6 / 0.714 / 9132, 0)));
+        }
+        parts.push(fs[4] < 0.1 ? T('Лес в 2025 году: %a тыс. га.').replace('%a', fmt(fs[4] * 1000, fs[4] < 0.01 ? 1 : 0)) : T('Лес в 2025 году: %a млн га.').replace('%a', fmt(fs[4], fs[4] < 1 ? 2 : 1)));
+        txt.innerHTML = '<p class="sqn">' + flag(k) + esc(nm(k)) + '</p>' + parts.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+        if (fast()) { s1.style.transform = sc(fs[4]); yl.textContent = '2025'; return; }
+        s1.style.transform = sc(fs[0]); yl.textContent = '2000';
+        YRS.forEach(function (y, i) { if (i) tm.push(setTimeout(function () { s1.style.transform = sc(fs[i]); yl.textContent = y; }, i * 650)); });
+      }
+      fillSel(box, false, draw);
+    })();
+
+    /* ваша страна в восьми строках */
+    (function () {
+      var box = document.querySelector('.mycty'); if (!box) return;
+      var head = box.querySelector('.mine-h'), rows = $$('.mine-r', box), wt = cv;
+      function draw(k) {
+        var world = k === 'WORLD';
+        head.innerHTML = world ? '<p class="muted">' + esc(T('Выберите страну вверху')) + '</p>'
+          : '<h3>' + flag(k) + esc(nm(k)) + '</h3>' + (rowOf[k] && rowOf[k].hasAttribute('data-c') ? '<a href="#c-' + esc(k.toLowerCase()) + '">' + esc(T('Подробная карточка →')) + '</a>' : '');
+        rows.forEach(function (r) {
+          var m = r.getAttribute('data-m'), w = r.getAttribute('data-w'), wv = w === '' ? null : +w;
+          var v = world ? wv : wt(k, m), vb = r.querySelector('.mine-v'), cmp = r.querySelector('.mine-c');
+          if (world) vb.textContent = wv === null ? '—' : (m === 'for' ? (wv > 0 ? '+' : '') + fmt(wv, 1) + '%' : fmt(wv, wv < 10 ? 1 : 0) + (/^(lowc|acc|coll|cumsh)$/.test(m) ? '%' : ''));
+          else vb.textContent = m === 'coll' && v === null && cv(k, 'ew') !== null ? T('учёт не ведётся') : ct(k, m);
+          var c = '';
+          if (!world && v !== null && wv !== null) {
+            var ref = m === 'cons' ? +rows[0].getAttribute('data-w') : wv;
+            if (m !== 'for') c = Math.abs(v - ref) <= ref * 0.1 ? T('около среднего') : v > ref ? T('выше среднего') : T('ниже среднего');
+            c += (c ? ' · ' : '') + T('мир: %w').replace('%w', m === 'for' ? fmt(ref, 1) + '%' : fmt(ref, ref < 10 ? 1 : 0) + (/^(lowc|acc|coll)$/.test(m) ? '%' : ''));
+            r.setAttribute('data-s', m === 'for' ? (v < 0 ? 'bad' : 'good') : ((v > ref) === /^(terr|cons|ew)$/.test(m) ? 'bad' : 'good'));
+          } else r.removeAttribute('data-s');
+          cmp.textContent = c;
+        });
+      }
+      fillSel(box, true, draw, LANG === 'ka' ? 'GEO' : 'WORLD');
+    })();
   })(); } catch (e) {}
 
   /* ── маршруты: несколько разделов, у каждого своё меню глав ── */

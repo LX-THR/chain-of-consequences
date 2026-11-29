@@ -16,6 +16,7 @@ import sys
 import unicodedata
 
 new, old, gemtxt, out = sys.argv[1:5]
+elec = sys.argv[5] if len(sys.argv) > 5 else None
 ISO = json.load(open('/usr/share/iso-codes/json/iso_3166-1.json'))['3166-1']
 A3 = {c['alpha_3']: c for c in ISO}
 
@@ -130,11 +131,25 @@ for name, reg, gen, kg, doc, yn in GEM.values():
         continue
     g, d = f(gen.replace(',', '')) if gen[0].isdigit() else None, f(doc)
     gem[code] = {'reg': reg, 'ew': f(kg), 'coll': round(d / g * 100, 2) if (g and d is not None) else None,
-                 'law': (yn[0] == 'Yes') if yn else None}
+                 'law': (yn[0] == 'Yes') if yn else None, 'ewt': g, 'ewd': d}
 
 # страны без строки в таблице GEM (регион по схеме ООН)
 EXTRA_REG = {'AND': 'Europe', 'LIE': 'Europe', 'CUB': 'Americas', 'GRL': 'Americas', 'PRK': 'Asia', 'PSE': 'Asia',
              'COK': 'Oceania', 'NIU': 'Oceania', 'NCL': 'Oceania'}
+
+# структура электричества по источникам (Ember): уголь, газ, нефть, атом, ГЭС, солнце, ветер, биоэнергия, прочие ВИЭ
+MIX = {}
+if elec:
+    cols = ['Coal', 'Gas', 'Oil', 'Nuclear', 'Hydropower', 'Solar', 'Wind', 'Bioenergy', 'Other renewables']
+    rows = {}
+    for r in csv.DictReader(open(elec, encoding='utf-8')):
+        c = r['Code'] if r['Code'] in ('OWID_WRL', 'OWID_EU27') or len(r['Code']) == 3 else None
+        if not c or any(r[k] == '' for k in cols):
+            continue
+        y = int(r['Year'])
+        if y >= 2022 and (c not in rows or y > rows[c][1]):
+            rows[c] = ([round(float(r[k]), 1) for k in cols], y)
+    MIX = rows
 
 # ── сборка ──
 res = {}
@@ -164,6 +179,13 @@ for code in sorted(set(A3) | {'XKX', 'OWID_EU27'}):
     if f0 and f1 is not None and f0 > 0:
         d['for'] = round((f1 - f0) / f0 * 100, 1)
         d['forha'] = round(f1 / 1e6, 3)  # млн га
+    fs = [at(forest, code, y) for y in (2000, 2010, 2015, 2020, 2025)]
+    if all(v is not None for v in fs) and fs[0] > 0:
+        d['fs'] = [round(v / 1e6, 3) for v in fs]  # млн га
+    if code in MIX:
+        d['mix'], y = MIX[code]
+        if y != 2025:
+            d['mix_y'] = y
     if code in gem:
         d.update({k: v for k, v in gem[code].items() if v is not None})
     if code in EXTRA_REG and d:
@@ -171,6 +193,7 @@ for code in sorted(set(A3) | {'XKX', 'OWID_EU27'}):
     if code == 'OWID_EU27':  # Евросоюз целиком; электроотходы — по Европе (в GEM нет строки ЕС)
         code = 'EU'
         d.update({'reg': 'Europe', 'ew': 17.6, 'coll': 42.8, 'law': True})
+        d.pop('ewt', None)
     if d:
         res[code] = d
 res['_meta'] = {
@@ -183,7 +206,8 @@ res['_meta'] = {
     'world': {'terr': round(at(terr, 'OWID_WRL', 2025), 2), 'cum': round(WCUM / 1e9, 1),
               'coal': round(latest(coal, 'OWID_WRL', 2022)[0], 1), 'lowc': round(latest(lowc, 'OWID_WRL', 2022)[0], 1),
               'acc': round(latest(acc, 'OWID_WRL', 2022)[0], 1),
-              'for': round((at(forest, 'OWID_WRL', 2025) - at(forest, 'OWID_WRL', 2000)) / at(forest, 'OWID_WRL', 2000) * 100, 1)},
+              'for': round((at(forest, 'OWID_WRL', 2025) - at(forest, 'OWID_WRL', 2000)) / at(forest, 'OWID_WRL', 2000) * 100, 1),
+              'mix': MIX.get('OWID_WRL', (None,))[0], 'ewt': 62000, 'ewd': 13800},
 }
 json.dump(res, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
 print('стран:', len(res) - 1, '| GEM строк:', len(GEM), 'сопоставлено:', len(gem), '| не сопоставлено:', unmatched)

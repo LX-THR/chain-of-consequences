@@ -81,6 +81,8 @@ def write(rel, text):
 
 def main():
     fonts, css, body, js = fonts_css(), rd('src', 'style.css'), body_html(), app_js()
+    if os.path.exists(os.path.join(ROOT, 'src', 'parts', 'flags.css')):  # спрайт флагов (tools/patches/make_flags.py)
+        css += '\n' + rd('src', 'parts', 'flags.css')
     n = write('dist/cena-ekrana.html', artifact(fonts, css, body, js))
     print('артефакт: dist/cena-ekrana.html', n // 1024, 'КБ')
     site = os.path.join(ROOT, 'src', 'site')

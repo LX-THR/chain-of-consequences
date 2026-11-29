@@ -11,7 +11,7 @@ const FIX = {
   PSE: ['Палестина', 'Palestine', 'პალესტინა'], KOR: ['Южная Корея', 'South Korea', 'სამხრეთ კორეა'], SWZ: ['Эсватини', 'Eswatini', 'ესვატინი'],
   GBR: ['Великобритания', 'United Kingdom', 'დიდი ბრიტანეთი'], COK: ['Острова Кука', 'Cook Islands', 'კუკის კუნძულები'],
   ARE: ['ОАЭ', 'UAE', 'არაბთა გაერთიანებული საამიროები'], CAF: ['ЦАР', 'Central African Republic', 'ცენტრალური აფრიკის რესპუბლიკა'],
-  EU: ['Евросоюз', 'European Union', 'ევროკავშირი'], FSM: ['Микронезия', 'Micronesia', 'მიკრონეზია'], GRL: ['Гренландия', 'Greenland', 'გრენლანდია'],
+  EU: ['Евросоюз', 'European Union', 'ევროკავშირი'], ZAF: ['ЮАР', 'South Africa', 'სამხრეთ აფრიკა'], FSM: ['Микронезия', 'Micronesia', 'მიკრონეზია'], GRL: ['Гренландия', 'Greenland', 'გრენლანდია'],
 };
 const out = {};
 for (const k of Object.keys(d).sort()) {

@@ -75,7 +75,7 @@ TH = 0.4  # прореживание: точки ближе 0,4 единицы �
 
 
 def path(rings):
-    d, pts_all = [], []
+    d, pts_all, best = [], [], (0, None)
     for r in rings:
         un, prev = [], None  # развёртка долгот: контур через 180° не тянется через всю карту
         for lo, la in r:
@@ -98,6 +98,9 @@ def path(rings):
         if (max(xs) - min(xs)) < 0.35 and (max(ys) - min(ys)) < 0.35:
             continue  # остров меньше точки
         pts_all += simp
+        area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if area > best[0]:
+            best = (area, ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2))
         s = 'M' + fmt(simp[0][0]) + ' ' + fmt(simp[0][1])
         px, py = round(simp[0][0], 1), round(simp[0][1], 1)
         for x, y in simp[1:-1]:
@@ -106,16 +109,16 @@ def path(rings):
             s += 'l' + dx + ('' if dy.startswith('-') else ' ') + dy
             px, py = x, y
         d.append(s + 'z')
-    return ''.join(d), pts_all
+    return ''.join(d), pts_all, best[1]
 
 
-feats = []
+feats, CENT = [], {}
 for g in topo['objects']['countries']['geometries']:
     gid = g.get('id')
     if gid == '010' or g['type'] not in ('Polygon', 'MultiPolygon'):
         continue  # без Антарктиды
     polys = [g['arcs']] if g['type'] == 'Polygon' else g['arcs']
-    d, pts = path([ring(r) for p in polys for r in p])
+    d, pts, ctr = path([ring(r) for p in polys for r in p])
     if not d:
         continue
     a3 = NUM.get(gid)
@@ -124,6 +127,8 @@ for g in topo['objects']['countries']['geometries']:
         a3 = {'Kosovo': 'XKX', 'N. Cyprus': None, 'Somaliland': None}.get(nm)
     cx = sum(p[0] for p in pts) / len(pts)
     feats.append((a3, d, cx))
+    if a3:
+        CENT[a3] = [round(ctr[0], 1), round(ctr[1], 1)]
 
 parts = ['<svg class="wmap" viewBox="0 0 %d %d" role="group" aria-label="Карта мира: страны раздела" data-w="%d" data-h="%d">' % (W, math.ceil(H), W, math.ceil(H))]
 # контур «глобуса» и сетка через 30°
@@ -166,4 +171,5 @@ presets = {
     'africa': box(-20, 55, -36, 38), 'americas': box(-170, -30, -56, 72), 'oceania': box(110, 180, -48, 0),
 }
 json.dump(presets, open(presets_out, 'w'), indent=1)
+json.dump(CENT, open(os.path.join(ROOT, 'assets', 'map-centroids.json'), 'w'), separators=(',', ':'))
 print('стран на карте:', len(feats), '| с карточкой:', n_card, '| размер:', len(svg) // 1024, 'КБ | высота', round(H))
