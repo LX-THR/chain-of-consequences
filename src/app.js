@@ -240,19 +240,37 @@
   }
   function runOdo(root) { $$('.odo', root).forEach(function (el, n) { odo(el, n * 90); }); }
 
-  /* ── таблица стран: сортировка по столбцу и фильтр по группе ── */
+  /* ── раздел «Страны»: таблица (сортировка, регион, поиск, «все страны») и карта мира ── */
   try { (function () {
     var tbl = document.getElementById('ctable'); if (!tbl) return;
-    var body = tbl.tBodies[0], dir = {};
+    var body = tbl.tBodies[0], dir = {}, region = 'all', showAll = false, q = '';
+    var rows = Array.prototype.slice.call(body.rows);
+    var none = document.querySelector('.cnone'), allBtn = document.getElementById('call'), search = document.getElementById('csearch');
+    var NC = rows.filter(function (r) { return r.hasAttribute('data-c'); }).length;
+    function low(s) { return norm(s).toLocaleLowerCase(); }
+    rows.forEach(function (r) { r._name = low(r.cells[0].textContent); });
+    function hit(name) { /* совпадение с началом названия или любого слова в нём */
+      return name.indexOf(q) === 0 || name.split(/[\s\-–(]+/).some(function (w) { return w.indexOf(q) === 0; });
+    }
+    function apply() {
+      var n = 0;
+      rows.forEach(function (r) {
+        var on = (showAll || q !== '' || r.hasAttribute('data-c')) && (region === 'all' || r.getAttribute('data-r') === region) && (q === '' || hit(r._name));
+        r.hidden = !on; if (on) n++;
+      });
+      if (none) none.hidden = n > 0;
+    }
     $$('thead button', tbl).forEach(function (b) {
       b.addEventListener('click', function () {
         var k = +b.getAttribute('data-k'), num = b.getAttribute('data-t') === 'n';
         dir[k] = dir[k] === 'desc' ? 'asc' : (num ? 'desc' : 'asc');
-        var rows = Array.prototype.slice.call(body.rows);
+        var sign = dir[k] === 'asc' ? 1 : -1;
         rows.sort(function (x, y) {
           var a = x.cells[k].getAttribute('data-v'), c = y.cells[k].getAttribute('data-v');
-          var r = num ? (parseFloat(a) - parseFloat(c)) : String(a).localeCompare(String(c), 'ru');
-          return dir[k] === 'asc' ? r : -r;
+          if (!num) return sign * String(x.cells[k].textContent).localeCompare(String(y.cells[k].textContent), LANG);
+          a = parseFloat(a); c = parseFloat(c);
+          if (a === -999 || c === -999) return (a === -999) - (c === -999); /* «нет данных» всегда внизу */
+          return sign * (a - c);
         });
         rows.forEach(function (r) { body.appendChild(r); });
         $$('thead th', tbl).forEach(function (th, i) { th.setAttribute('aria-sort', i === k ? (dir[k] === 'asc' ? 'ascending' : 'descending') : 'none'); });
@@ -260,11 +278,174 @@
     });
     $$('.cfilt button').forEach(function (b) {
       b.addEventListener('click', function () {
-        var g = b.getAttribute('data-g');
+        region = b.getAttribute('data-r');
         $$('.cfilt button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        Array.prototype.forEach.call(body.rows, function (r) { r.hidden = g !== 'all' && r.getAttribute('data-g') !== g; });
+        apply();
       });
     });
+    function allLabel() { allBtn.textContent = showAll ? T('Только 35 подробных') : T('Показать все страны') + ' (' + allBtn.getAttribute('data-n') + ')'; }
+    if (allBtn) {
+      allLabel();
+      allBtn.addEventListener('click', function () { showAll = !showAll; allBtn.setAttribute('aria-pressed', String(showAll)); allLabel(); apply(); });
+    }
+    if (search) {
+      search.placeholder = T('Найти страну');
+      search.addEventListener('input', function () { q = low(search.value); apply(); });
+    }
+
+    /* ── карта: раскраска по выбранной цифре; данные берутся из строк таблицы ── */
+    var svg = document.querySelector('.wmap'); if (!svg) return;
+    var box = svg.parentNode, tip = box.querySelector('.mtip'), panel = document.querySelector('.mpanel'), lg = document.querySelector('.maplg');
+    var byIso = {}; rows.forEach(function (r) { byIso[r.getAttribute('data-i')] = r; });
+    var heads = {}, order = [];
+    $$('thead button[data-m]', tbl).forEach(function (b) { heads[b.getAttribute('data-m')] = norm(b.textContent); order.push(b.getAttribute('data-m')); });
+    var SC = {
+      terr: [[1, 2.5, 5, 8, 12], 'b', 'т CO₂ на человека, 2025'],
+      cons: [[1, 2.5, 5, 8, 12], 'b', 'т CO₂ на человека с учётом импорта, 2024'],
+      cumsh: [[0.1, 0.5, 1, 3, 10], 'b', '% всех выбросов CO₂ мира с 1750 года'],
+      lowc: [[20, 40, 60, 80, 95], 'g', '% электричества без угля, нефти и газа'],
+      coal: [[5, 20, 40, 60, 80], 'b', '% электричества из угля'],
+      acc: [[50, 75, 90, 99, 99.95], 'g', '% жителей с электричеством, 2024'],
+      'for': [[-20, -10, -2, 2, 10], 'd', 'изменение площади лесов с 2000 года, %'],
+      ew: [[3, 7, 12, 17, 22], 'b', 'кг электроотходов на человека, 2022'],
+      coll: [[5, 15, 30, 50, 70], 'g', '% электроотходов собрано официально, 2022']
+    };
+    var DIV = ['qb5', 'qb4', 'qb2', 'qn', 'qg2', 'qg4'];
+    function color(t, i) { return 'var(--' + (t === 'd' ? DIV[i] : 'q' + t + (i + 1)) + ')'; }
+    function bin(v, br) { var i = 0; while (i < br.length && v >= br[i]) i++; return i; }
+    function cellOf(iso, m) { var r = byIso[iso]; return r ? r.querySelector('[data-m="' + m + '"]') : null; }
+    function val(iso, m) { var c = cellOf(iso, m); if (!c) return null; var v = parseFloat(c.getAttribute('data-v')); return isNaN(v) || v === -999 ? null : v; }
+    function fnum(x, t) { var s = String(x === 99.95 ? 100 : x); if (LANG !== 'en') s = s.replace('.', ','); return (t === 'd' && x > 0 ? '+' : '') + s.replace('-', '−'); }
+    var els = $$('.mc[data-i]', svg), cur = 'terr', sel = null;
+    function paint(m) {
+      cur = m; var sc = SC[m], br = sc[0];
+      els.forEach(function (el) { var v = val(el.getAttribute('data-i'), m); el.style.setProperty('--fc', v === null ? 'var(--qx)' : color(sc[1], bin(v, br))); });
+      var h = '<span class="lgt">' + esc(T(sc[2])) + '</span>';
+      for (var i = 0; i <= br.length; i++) {
+        var dash = sc[1] === 'd' ? ' … ' : '–';
+        var lab = i === 0 ? '< ' + fnum(br[0], sc[1]) : i === br.length ? (m === 'acc' ? '100' : '≥ ' + fnum(br[i - 1], sc[1])) : fnum(br[i - 1], sc[1]) + dash + fnum(br[i], sc[1]);
+        h += '<span class="lgq"><i style="background:' + color(sc[1], i) + '"></i>' + esc(lab) + '</span>';
+      }
+      h += '<span class="lgq"><i style="background:var(--qx)"></i>' + esc(T('нет данных')) + '</span>';
+      lg.innerHTML = h;
+      if (sel) select(sel);
+    }
+    $$('.mapm button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.mapm button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        paint(b.getAttribute('data-m'));
+      });
+    });
+    function nameOf(el) { var t = el.querySelector('title'); return t ? norm(t.textContent) : ''; }
+    function select(el) {
+      if (sel) sel.classList.remove('sel');
+      sel = el; el.classList.add('sel'); el.parentNode.appendChild(el);
+      var iso = el.getAttribute('data-i'), r = byIso[iso];
+      var h = '<h3>' + esc(nameOf(el)) + '</h3>';
+      if (!r) h += '<p class="muted small">' + esc(T('нет данных')) + '</p>';
+      else {
+        h += '<p class="muted small">' + esc(norm(r.cells[1].textContent)) + (el.hasAttribute('data-eu') ? ' · ' + esc(T('Член Евросоюза')) : '') + '</p><dl>';
+        order.forEach(function (m) {
+          var c = cellOf(iso, m);
+          h += '<div' + (m === cur ? ' class="on"' : '') + '><dt>' + esc(heads[m]) + '</dt><dd>' + esc(c ? norm(c.textContent) : '—') + '</dd></div>';
+        });
+        h += '</dl>';
+        if (r.hasAttribute('data-c')) h += '<a class="mgo" href="#c-' + esc(iso.toLowerCase()) + '">' + esc(T('Открыть карточку →')) + '</a>';
+        else if (el.hasAttribute('data-eu')) h += '<a class="mgo" href="#c-eu">' + esc(T('Карточка Евросоюза →')) + '</a>';
+      }
+      panel.innerHTML = h;
+    }
+    function hideTip() { tip.hidden = true; }
+    svg.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' || drag) { hideTip(); return; }
+      var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
+      if (!el) { hideTip(); return; }
+      var c = cellOf(el.getAttribute('data-i'), cur), rc = box.getBoundingClientRect();
+      tip.textContent = nameOf(el) + ' · ' + (c ? norm(c.textContent) : T('нет данных'));
+      tip.style.left = (e.clientX - rc.left) + 'px'; tip.style.top = (e.clientY - rc.top) + 'px';
+      tip.hidden = false;
+    });
+    svg.addEventListener('pointerleave', hideTip);
+    svg.addEventListener('pointerover', function (e) {
+      var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
+      if (el && e.pointerType !== 'touch' && el.nextElementSibling && !drag) el.parentNode.appendChild(el); /* поднять над соседями */
+    });
+    svg.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
+      if (!el) return;
+      e.preventDefault();
+      if (moved) return;
+      select(el);
+    });
+    svg.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
+      if (el) { e.preventDefault(); select(el); }
+    });
+
+    /* ── приближение: кнопки, Ctrl + колесо, щипок, перетаскивание ── */
+    var W = +svg.getAttribute('data-w'), H = +svg.getAttribute('data-h'), vb = [0, 0, W, H], anim = 0, animT = 0;
+    function clamp(v) {
+      var w = Math.max(W / 14, Math.min(W, v[2])), h = w * H / W;
+      var x = Math.max(0, Math.min(W - w, v[0])), y = Math.max(0, Math.min(H - h, v[1]));
+      return [x, y, w, h];
+    }
+    function setVB(v) {
+      vb = clamp(v); svg.setAttribute('viewBox', vb.map(function (n) { return n.toFixed(2); }).join(' '));
+      box.classList.toggle('zoomed', vb[2] < W - 0.5);
+    }
+    function animate(to) {
+      to = clamp(to); cancelAnimationFrame(anim);
+      if (fxNow() === 'fast') { setVB(to); return; }
+      var from = vb.slice(), t0 = performance.now();
+      clearTimeout(animT); animT = setTimeout(function () { cancelAnimationFrame(anim); setVB(to); }, 700); /* если вкладка в фоне и кадры не идут */
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / 520), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        setVB(from.map(function (f, i) { return f + (to[i] - f) * e; }));
+        if (k < 1) anim = requestAnimationFrame(step); else clearTimeout(animT);
+      })(t0);
+    }
+    function zoomAt(f, cx, cy) { var w = vb[2] / f, h = w * H / W; return [cx - (cx - vb[0]) * w / vb[2], cy - (cy - vb[1]) * h / vb[3], w, h]; }
+    $$('.mapz [data-vb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-vb').split(' ').map(Number), w = Math.max(p[2], p[3] * W / H), h = w * H / W;
+        animate([p[0] + p[2] / 2 - w / 2, p[1] + p[3] / 2 - h / 2, w, h]);
+      });
+    });
+    $$('.mapz [data-zs]').forEach(function (b) {
+      b.addEventListener('click', function () { animate(zoomAt(+b.getAttribute('data-zs'), vb[0] + vb[2] / 2, vb[1] + vb[3] / 2)); });
+    });
+    function toMap(cx, cy) { var r = svg.getBoundingClientRect(); return [vb[0] + (cx - r.left) / r.width * vb[2], vb[1] + (cy - r.top) / r.height * vb[3]]; }
+    svg.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault(); cancelAnimationFrame(anim);
+      var p = toMap(e.clientX, e.clientY); setVB(zoomAt(Math.exp(-e.deltaY * 0.004), p[0], p[1]));
+    }, { passive: false });
+    var pts = {}, drag = false, moved = false, last = null;
+    function ptsList() { return Object.keys(pts).map(function (k) { return pts[k]; }); }
+    svg.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = [e.clientX, e.clientY]; moved = false;
+      var l = ptsList();
+      if (l.length === 2 || box.classList.contains('zoomed')) { drag = true; last = null; }
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return;
+      var prev = pts[e.pointerId]; pts[e.pointerId] = [e.clientX, e.clientY];
+      if (!drag) return;
+      var l = ptsList(), r = svg.getBoundingClientRect(), s = vb[2] / r.width;
+      if (l.length === 1) {
+        var dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+        if (Math.abs(dx) + Math.abs(dy) > 3 && !moved) { moved = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} }
+        if (moved) setVB([vb[0] - dx * s, vb[1] - dy * s, vb[2], vb[3]]); else pts[e.pointerId] = prev;
+      } else if (l.length === 2) {
+        var d = Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]), m = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2];
+        if (last) { var p = toMap(m[0], m[1]); setVB(zoomAt(d / last, p[0], p[1])); moved = true; }
+        last = d;
+      }
+    });
+    function up(e) { delete pts[e.pointerId]; last = null; if (!ptsList().length) drag = false; }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    paint('terr');
   })(); } catch (e) {}
 
   /* ── маршруты: несколько разделов, у каждого своё меню глав ── */
