@@ -1,5 +1,5 @@
-// Одноразово: названия стран RU / EN / KA из CLDR (Intl.DisplayNames в Node) + ручные правки.
-// Запуск: node tools/patches/make_names.js assets/world-data.json assets/world-names.json
+// Генератор: названия стран RU / EN / KA из CLDR (Intl.DisplayNames в Node) + ручные правки.
+// Запуск: node tools/gen/make_names.js assets/world-data.json assets/world-names.json
 const fs = require('fs');
 const d = JSON.parse(fs.readFileSync(process.argv[2]));
 const iso = JSON.parse(fs.readFileSync('/usr/share/iso-codes/json/iso_3166-1.json'))['3166-1'];

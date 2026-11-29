@@ -1,6 +1,6 @@
 """Собирает сайт из src/ в dist/.
 
-  dist/cena-ekrana.html   — артефакт claude.ai (хостинг сам добавляет скелет)
+  dist/chain-of-consequences.html   — артефакт claude.ai (хостинг сам добавляет скелет)
   dist/site/              — самостоятельная версия для любого хостинга
 
 Запуск: python3 -I tools/build.py
@@ -52,19 +52,21 @@ def esc(s):
 
 
 def body_html():
-    """body.html + строка «куда писать», если контакт задан в src/project.json."""
+    """body.html + части (src/sections/…) + «Нашли ошибку?» в «О проекте» и подвале, если адрес задан в src/site/site.json."""
     body = rd('src', 'body.html')
     for m in re.findall(r'<!--@include ([\w/.-]+)-->', body):  # подключаемые части (src/sections/…)
         assert '..' not in m
         body = body.replace('<!--@include %s-->' % m, rd('src', *m.split('/')).rstrip('\n'))
-    c = json.loads(rd('src', 'project.json')).get('contact', {})
-    line = ''
+    c = json.loads(rd('src', 'site', 'site.json')).get('report', {})
+    about = foot = ''
     if c.get('text') and c.get('href'):
-        assert c['href'].startswith(('mailto:', 'https://')), 'contact.href: только mailto: или https://'
-        line = ('<p>Нашли ошибку или устаревшую цифру? Напишите:</p><p><a href="%s" data-notr>%s</a></p>'
+        assert c['href'].startswith(('mailto:', 'https://')), 'report.href: только mailto: или https://'
+        about = ('<p>Нашли ошибку или устаревшую цифру? Напишите:</p><p><a href="%s" data-notr>%s</a></p>'
+                 % (esc(c['href']), esc(c['text'])))
+        foot = ('<span class="foot-report"><span>Нашли ошибку в цифрах?</span> <a href="%s" data-notr>%s</a></span>'
                 % (esc(c['href']), esc(c['text'])))
-    assert body.count('@@CONTACT@@') == 1
-    return body.replace('@@CONTACT@@', line)
+    assert body.count('@@CONTACT@@') == 1 and body.count('@@REPORT@@') == 1
+    return body.replace('@@CONTACT@@', about).replace('@@REPORT@@', foot)
 
 
 def artifact(fonts, css, body, js):
@@ -81,10 +83,10 @@ def write(rel, text):
 
 def main():
     fonts, css, body, js = fonts_css(), rd('src', 'style.css'), body_html(), app_js()
-    if os.path.exists(os.path.join(ROOT, 'src', 'parts', 'flags.css')):  # спрайт флагов (tools/patches/make_flags.py)
+    if os.path.exists(os.path.join(ROOT, 'src', 'parts', 'flags.css')):  # спрайт флагов (tools/gen/make_flags.py)
         css += '\n' + rd('src', 'parts', 'flags.css')
-    n = write('dist/cena-ekrana.html', artifact(fonts, css, body, js))
-    print('артефакт: dist/cena-ekrana.html', n // 1024, 'КБ')
+    n = write('dist/chain-of-consequences.html', artifact(fonts, css, body, js))
+    print('артефакт: dist/chain-of-consequences.html', n // 1024, 'КБ')
     site = os.path.join(ROOT, 'src', 'site')
     if os.path.isdir(site):
         import site_build

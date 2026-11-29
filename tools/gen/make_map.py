@@ -1,10 +1,10 @@
-"""Одноразово: карта мира для раздела «Страны» (Natural Earth 1:50 млн, world-atlas 2.0.2).
+"""Генератор: карта мира для раздела «Страны» (Natural Earth 1:50 млн, world-atlas 2.0.2).
 
 Проекция Equal Earth — равновеликая: площади стран на карте в верном соотношении.
 Каждая страна — отдельный контур с data-i (ISO alpha-3); страны с карточкой обёрнуты в ссылку #c-xxx.
 Раскраску по цифрам делает app.js (данные берёт из таблицы #ctable).
 
-Запуск: python3 -I tools/patches/make_map2.py <countries-50m.json> src/parts/map-strany.svg assets/map-presets.json
+Запуск: python3 -I tools/gen/make_map.py <countries-50m.json> src/parts/map-strany.svg assets/map-presets.json
 """
 import json
 import math
@@ -57,6 +57,59 @@ def xy(lon, lat):
     return (x + XMAX) * K, (YTOP - y) * K
 
 
+def unwrap(pts):
+    """Развёртка долгот: линия через 180° не тянется через всю карту."""
+    out, prev = [], None
+    for lo, la in pts:
+        if prev is not None:
+            while lo - prev > 180:
+                lo -= 360
+            while lo - prev < -180:
+                lo += 360
+        out.append((lo, la))
+        prev = lo
+    return out
+
+
+def vw_keep(pts, amin):
+    """Упрощение Висвалингама — Уайатта: убирает точки, чей треугольник с соседями меньше amin.
+    Концы дуги сохраняются, поэтому общая граница двух стран упрощается одинаково для обеих."""
+    n = len(pts)
+    if n < 3:
+        return list(range(n))
+    import heapq
+    prv, nxt, alive = list(range(-1, n - 1)), list(range(1, n + 1)), [True] * n
+
+    def area(i):
+        a, b, c = pts[prv[i]], pts[i], pts[nxt[i]]
+        return abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+
+    heap = [(area(i), i) for i in range(1, n - 1)]
+    heapq.heapify(heap)
+    cur = {i: a for a, i in heap}
+    while heap:
+        a, i = heapq.heappop(heap)
+        if not alive[i] or cur.get(i) != a:
+            continue
+        if a >= amin:
+            break
+        alive[i] = False
+        p_, n_ = prv[i], nxt[i]
+        nxt[p_], prv[n_] = n_, p_
+        for j in (p_, n_):
+            if 0 < j < n - 1 and alive[j]:
+                cur[j] = area(j)
+                heapq.heappush(heap, (cur[j], j))
+    keep = [i for i in range(n) if alive[i]]
+    if len(keep) < 4 and n >= 4 and pts[0] == pts[-1]:
+        keep = sorted({0, n // 3, 2 * n // 3, n - 1})  # маленький остров не исчезает целиком
+    return keep
+
+
+AMIN = float(os.environ.get('MAP_AMIN', '0.05'))  # порог площади, кв. единиц карты (1 ед. ≈ 40 км)
+arcs = [[arc[i] for i in vw_keep([xy(lo, max(min(la, 89.9), -89.9)) for lo, la in unwrap(arc)], AMIN)] for arc in arcs]
+
+
 def ring(idx):
     pts = []
     for i in idx:
@@ -66,32 +119,29 @@ def ring(idx):
 
 
 def fmt(v):
+    """Короткая запись числа: 0.5 → .5, -0.5 → -.5, 2.0 → 2."""
     s = '%.1f' % v
-    s = s.rstrip('0').rstrip('.') if '.' in s else s
-    return '0' if s in ('-0', '') else s
+    if s.endswith('.0'):
+        s = s[:-2]
+    if s in ('-0', ''):
+        return '0'
+    return s.replace('0.', '.', 1) if s.startswith(('0.', '-0.')) else s
 
 
-TH = 0.4  # прореживание: точки ближе 0,4 единицы карты (≈ 16 км на экваторе) выбрасываются
+def joinnums(nums):
+    """Числа пути без лишних пробелов: перед «-» и перед «.» после дробного числа пробел не нужен."""
+    out = nums[0]
+    for prev, cur in zip(nums, nums[1:]):
+        if not (cur.startswith('-') or (cur.startswith('.') and '.' in prev)):
+            out += ' '
+        out += cur
+    return out
 
 
 def path(rings):
     d, pts_all, best = [], [], (0, None)
     for r in rings:
-        un, prev = [], None  # развёртка долгот: контур через 180° не тянется через всю карту
-        for lo, la in r:
-            if prev is not None:
-                while lo - prev > 180:
-                    lo -= 360
-                while lo - prev < -180:
-                    lo += 360
-            un.append((lo, la))
-            prev = lo
-        pr = [xy(lo, max(min(la, 89.9), -89.9)) for lo, la in un]
-        simp = [pr[0]]
-        for p in pr[1:-1]:
-            if math.hypot(p[0] - simp[-1][0], p[1] - simp[-1][1]) >= TH:
-                simp.append(p)
-        simp.append(pr[-1])
+        simp = [xy(lo, max(min(la, 89.9), -89.9)) for lo, la in unwrap(r)]
         if len(simp) < 4:
             continue
         xs, ys = [p[0] for p in simp], [p[1] for p in simp]
@@ -101,14 +151,17 @@ def path(rings):
         area = (max(xs) - min(xs)) * (max(ys) - min(ys))
         if area > best[0]:
             best = (area, ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2))
-        s = 'M' + fmt(simp[0][0]) + ' ' + fmt(simp[0][1])
         px, py = round(simp[0][0], 1), round(simp[0][1], 1)
+        nums = []
         for x, y in simp[1:-1]:
             x, y = round(x, 1), round(y, 1)
-            dx, dy = fmt(x - px), fmt(y - py)
-            s += 'l' + dx + ('' if dy.startswith('-') else ' ') + dy
+            if x == px and y == py:
+                continue  # нулевой отрезок после округления
+            nums += [fmt(x - px), fmt(y - py)]
             px, py = x, y
-        d.append(s + 'z')
+        if len(nums) < 4:
+            continue
+        d.append('M' + joinnums([fmt(round(simp[0][0], 1)), fmt(round(simp[0][1], 1))]) + 'l' + joinnums(nums) + 'z')
     return ''.join(d), pts_all, best[1]
 
 

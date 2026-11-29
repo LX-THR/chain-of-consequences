@@ -1,6 +1,6 @@
-"""Одноразово: флаги стран (flag-icons 7.2.3, MIT) → один спрайт WebP 48×36 в CSS.
+"""Генератор: флаги стран (flag-icons 7.2.3, MIT) → один спрайт WebP 48×36 в CSS.
 
-Запуск: python3 -I tools/patches/make_flags.py <папка flag-icons/package> src/parts/flags.css
+Запуск: python3 -I tools/gen/make_flags.py <папка flag-icons/package> src/parts/flags.css
 Класс .fl.f-xxx (xxx — ISO alpha-3 строчными, eu — Евросоюз). Нужны rsvg-convert и magick.
 """
 import base64
@@ -30,7 +30,7 @@ subprocess.run(['magick', 'montage', *pngs, '-tile', '%dx' % COLS, '-geometry', 
                 '-define', 'webp:lossless=false', '-quality', '92', sprite], check=True)
 data = base64.b64encode(open(sprite, 'rb').read()).decode()
 rows = (len(codes) + COLS - 1) // COLS
-css = ['/* флаги: flag-icons 7.2.3 (MIT, © Panayiotis Lipiridis), спрайт генерирует tools/patches/make_flags.py */',
+css = ['/* флаги: flag-icons 7.2.3 (MIT, © Panayiotis Lipiridis), спрайт генерирует tools/gen/make_flags.py */',
        '.fl { display: inline-block; flex: none; width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; '
        'background-image: url(data:image/webp;base64,%s); background-size: %d%% %d%%; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }' % (data, COLS * 100, rows * 100),
        '.fl.fl-lg { width: 32px; height: 24px; border-radius: 3px; vertical-align: -5px; }']

@@ -165,7 +165,8 @@
 
   /* тяжёлые слова: смерть и вред людям — еле заметное красное свечение */
   try { (function markDread() {
-    var reEn = /(^|[^A-Za-z])(suicides?|attempted suicide|deaths?|died|killed|child labor|forced labor|war zones?|war|poisoned|poisoning|birth defects|defects|evictions?|evicted)(?![A-Za-z])/gi;
+    /* в английских текстах встречаются оба написания: labor (названия отчётов США) и labour */
+    var reEn = /(^|[^A-Za-z])(suicides?|attempted suicide|deaths?|died|dies|dying|killed|child labou?r|forced labou?r|war zones?|war|poisoned|poisoning|birth defects|defects|evictions?|evicted)(?![A-Za-z])/gi;
     var reKa = /(^|[^ა-ჰ])(თვითმკვლელობ[ა-ჰ]*|სიკვდილ[ა-ჰ]*|დაიღუპ[ა-ჰ]*|დაღუპ[ა-ჰ]*|ბავშვთა შრომ[ა-ჰ]*|იძულებით[ა-ჰ]* შრომ[ა-ჰ]*|ომის|ომი|ომში|მოწამვლ[ა-ჰ]*|მანკ[ა-ჰ]*|გამოსახლ[ა-ჰ]*|ასახლებ[ა-ჰ]*)(?![ა-ჰ])/g;
     var re = LANG === 'en' ? reEn : LANG === 'ka' ? reKa : /(^|[^а-яёА-ЯЁ])(самоубийств[а-яё]*|покончить с собой|смерт[а-яё]*|гибел[а-яё]*|погиб[а-яё]*|гибнет|умира[а-яё]*|детск[а-яё]* труд[а-яё]*|принудительн[а-яё]* труд[а-яё]*|войн[а-яё]*|отравлени[а-яё]*|порок[а-яё]*|выселени[а-яё]*|выселя[а-яё]*)/gi;
     var skip = 'a, .cite, .chain, .tag, .pill, .label, .src, .from, button, h1, h2, h3, .dread, .odo, svg';
@@ -244,6 +245,47 @@
   try { (function () {
     var tbl = document.getElementById('ctable'); if (!tbl) return;
     var body = tbl.tBodies[0], dir = {}, region = 'all', showAll = false, q = '';
+    /* строки «остальных стран» (~170) строятся здесь из data-more: [ISO3, регион, выбросы, с импортом, доля с 1750,
+       чистое эл., уголь, доступ, леса, электроотходы, сбор]. Формат чисел — как в tools/gen/strany/core.py */
+    (function () {
+      var raw = body.getAttribute('data-more'); if (!raw) return;
+      var REGN = { Europe: 'Европа', Asia: 'Азия', Americas: 'Америка', Africa: 'Африка', Oceania: 'Океания' };
+      var M = ['terr', 'cons', 'cumsh', 'lowc', 'coal', 'acc', 'for', 'ew', 'coll'];
+      function rnd(v, d) { /* «половина вверх», как decimal.ROUND_HALF_UP в генераторе */
+        var p = Math.pow(10, d), r = Math.round(Math.abs(v) * p + 1e-7) / p, s = r.toFixed(d);
+        if (v < 0 && r !== 0) s = '-' + s;
+        return LANG === 'en' ? s : s.replace('.', ',');
+      }
+      function pct(v) { return v === 0 ? '0%' : v > 0 && v < 0.005 ? '<' + rnd(0.01, 2) + '%' : rnd(v, v < 0.1 ? 2 : v < 10 ? 1 : 0) + '%'; }
+      function text(m, v) {
+        if (v === null || v === undefined) return T('нет данных');
+        if (m === 'for') { var r = rnd(Math.abs(v), 1); return (r === '0,0' || r === '0.0') ? '0%' : (v > 0 ? '+' : '−') + r + '%'; }
+        if (m === 'acc') return v >= 100 || v < 10 ? pct(v) : rnd(v, 1) + '%';
+        if (m === 'cumsh' || m === 'lowc' || m === 'coal' || m === 'coll') return pct(v);
+        return rnd(v, v > 0 && v < 0.1 ? 2 : 1);
+      }
+      var tr0 = document.createDocumentFragment();
+      JSON.parse(raw).forEach(function (d) {
+        if (!/^[A-Z]{2,3}$/.test(d[0])) return;
+        /* название уже переведено: берём его из списка стран #csel-tpl (там те же коды) */
+        var opt = document.querySelector('#csel-tpl option[value="' + d[0] + '"]'), name = opt ? norm(opt.textContent) : d[0];
+        var tr = document.createElement('tr'), th = document.createElement('th'), fl = document.createElement('i');
+        tr.setAttribute('data-i', d[0]); tr.setAttribute('data-r', d[1]); tr.className = 'more'; tr.hidden = true;
+        th.setAttribute('scope', 'row'); th.setAttribute('data-v', name);
+        fl.className = 'fl f-' + d[0].toLowerCase(); fl.setAttribute('aria-hidden', 'true');
+        th.appendChild(fl); th.appendChild(document.createTextNode(name)); tr.appendChild(th);
+        var rg = document.createElement('td'); rg.setAttribute('data-v', d[1]); rg.textContent = T(REGN[d[1]] || d[1]); tr.appendChild(rg);
+        M.forEach(function (m, i) {
+          var v = d[i + 2], td = document.createElement('td');
+          td.setAttribute('data-m', m); td.setAttribute('data-v', v === null ? '-999' : String(v)); td.textContent = text(m, v);
+          tr.appendChild(td);
+        });
+        for (var j = 0; j < 2; j++) { var td2 = document.createElement('td'); td2.setAttribute('data-v', '9'); td2.textContent = '—'; tr.appendChild(td2); }
+        tr0.appendChild(tr);
+      });
+      body.appendChild(tr0);
+      body.removeAttribute('data-more');
+    })();
     var rows = Array.prototype.slice.call(body.rows);
     var none = document.querySelector('.cnone'), allBtn = document.getElementById('call'), search = document.getElementById('csearch');
     var NC = rows.filter(function (r) { return r.hasAttribute('data-c'); }).length;
@@ -334,6 +376,7 @@
       b.addEventListener('click', function () {
         $$('.mapm button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
         paint(b.getAttribute('data-m'));
+        setHash();
       });
     });
     function nameOf(el) { var t = el.querySelector('title'); return t ? norm(t.textContent) : ''; }
@@ -376,11 +419,12 @@
       e.preventDefault();
       if (moved) return;
       select(el);
+      setHash();
     });
     svg.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var el = e.target.closest ? e.target.closest('.mc[data-i]') : null;
-      if (el) { e.preventDefault(); select(el); }
+      if (el) { e.preventDefault(); select(el); setHash(); }
     });
 
     /* ── приближение: кнопки, Ctrl + колесо, щипок, перетаскивание ── */
@@ -446,6 +490,22 @@
     function up(e) { delete pts[e.pointerId]; last = null; if (!ptsList().length) drag = false; }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     paint('terr');
+    /* ссылка на страну и режим карты: #strany/GEO, #strany/coal, #strany/coal/GEO (без перезагрузки и запросов) */
+    function setHash() {
+      if ((location.hash || '').split('/')[0] !== '#strany') return;
+      var p = ['strany']; if (cur !== 'terr') p.push(cur); if (sel) p.push(sel.getAttribute('data-i'));
+      var h = '#' + p.join('/');
+      if (h !== location.hash) { try { history.replaceState(null, '', h); } catch (x) {} }
+    }
+    document.addEventListener('cc:route', function (e) {
+      var d = e.detail; if (d.view !== 'strany') return;
+      var mode = null, iso = null;
+      d.sub.forEach(function (x) { if (has(SC, x)) mode = x; else if (/^[A-Z]{2,3}$/.test(x)) iso = x; });
+      if (mode) { $$('.mapm button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === mode)); }); paint(mode); }
+      var el = iso ? svg.querySelector('.mc[data-i="' + iso + '"]') : null;
+      if (el) select(el);
+      setTimeout(function () { box.scrollIntoView({ block: 'center' }); }, 60);
+    });
   })(); } catch (e) {}
 
   /* ── «Страны»: интерактивы (из чего свет, гора техники, поток отходов, счётчик, пластик ЕС, гонка, лес, своя страна) ── */
@@ -476,6 +536,7 @@
       sel.addEventListener('change', upd);
       $$('.quick button', box).forEach(function (b) { b.addEventListener('click', function () { sel.value = b.getAttribute('data-k'); upd(); }); });
       upd();
+      return function (k) { if (has(W, k) || k === 'WORLD') { sel.value = k; upd(); } };
     }
     function once(el, fn) { /* один раз, когда блок впервые виден на экране */
       if (!('IntersectionObserver' in window)) { fn(); return; }
@@ -680,7 +741,18 @@
           cmp.textContent = c;
         });
       }
-      fillSel(box, true, draw, LANG === 'ka' ? 'GEO' : 'WORLD');
+      var setMine = fillSel(box, true, function (k) {
+        draw(k);
+        /* ссылкой на «свою страну» можно поделиться: #strany-vyvod/GEO */
+        if ((location.hash || '').split('/')[0] === '#strany-vyvod') {
+          var h = '#strany-vyvod' + (k === 'WORLD' ? '' : '/' + k);
+          if (h !== location.hash) { try { history.replaceState(null, '', h); } catch (x) {} }
+        }
+      }, LANG === 'ka' ? 'GEO' : 'WORLD');
+      document.addEventListener('cc:route', function (e) {
+        var d = e.detail;
+        if (d.view === 'strany-vyvod' && /^[A-Z]{2,3}$/.test(d.sub[0] || '')) { setMine(d.sub[0]); setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 60); }
+      });
     })();
   })(); } catch (e) {}
 
@@ -693,7 +765,9 @@
   var ANCHOR = /^[A-Za-z0-9-]{1,40}$/;
   var first = true, doneT = null, navTok = 0;
   function show(id) {
-    var target = null;
+    var target = null, sub = [];
+    /* подмаршрут: #strany/coal/GEO — глава, затем параметры для её интерактивов (проверяют их сами) */
+    if (id.indexOf('/') > 0) { sub = id.split('/').slice(1, 4); id = id.split('/')[0]; }
     if (ids.indexOf(id) === -1) {
       /* якорь внутри главы (#c-nor): открыть главу и прокрутить к нему */
       var el = ANCHOR.test(id) ? document.getElementById(id) : null;
@@ -740,6 +814,7 @@
     pager.innerHTML = p;
     if (target) { var tg = target; setTimeout(function () { tg.scrollIntoView({ block: 'start' }); }, first ? 60 : 0); }
     else if (!first) window.scrollTo(0, 0);
+    if (sub.length) document.dispatchEvent(new CustomEvent('cc:route', { detail: { view: id, sub: sub } }));
     first = false;
   }
   window.addEventListener('hashchange', function () { show((location.hash || '').slice(1)); });

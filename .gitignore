@@ -11,3 +11,10 @@ node_modules/
 .env.*
 !.env.example
 .dev.vars
+
+# пакет для внешнего ревью: генерируется tools/make_review.py (PROMPT.md и PROJECT.md — в git)
+review/*.zip
+review/*-bundle.md
+review/content-ru.md
+review/screenshots/
+review/.chrome-profile/

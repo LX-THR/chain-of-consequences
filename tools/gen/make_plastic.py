@@ -1,8 +1,8 @@
-"""Одноразово: вывоз пластиковых отходов ЕС за пределы ЕС по странам (Евростат, Comext DS-045409,
+"""Генератор: вывоз пластиковых отходов ЕС за пределы ЕС по странам (Евростат, Comext DS-045409,
 товар 3915 «отходы, обрезки и лом пластмасс», экспорт, 2024 и 2025 годы).
 
 Скачать: https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&freq=A&reporter=EU&product=3915&flow=2&indicators=QUANTITY_IN_100KG&time=2025&time=2024
-Запуск: python3 -I tools/patches/make_plastic.py <comext.json> assets/eu-plastic.json
+Запуск: python3 -I tools/gen/make_plastic.py <comext.json> assets/eu-plastic.json
 """
 import json
 import sys

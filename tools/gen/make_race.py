@@ -1,6 +1,6 @@
-"""Одноразово: накопленные выбросы CO₂ по годам (Global Carbon Budget 2026) для «гонки» 1850→2025.
+"""Генератор: накопленные выбросы CO₂ по годам (Global Carbon Budget 2026) для «гонки» 1850→2025.
 
-Запуск: python3 -I tools/patches/make_race.py <cumulative-co-emissions.csv> assets/race.json
+Запуск: python3 -I tools/gen/make_race.py <cumulative-co-emissions.csv> assets/race.json
 Берёт страны, которые хоть раз входили в первую десятку в 1850, 1875, … 2025.
 """
 import csv

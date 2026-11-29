@@ -2,8 +2,13 @@
  "url": "https://chain-of-consequences.chain-of-consequences.workers.dev",
  "lang": "ru",
  "title": "Chain of Consequences",
- "description": "Что стоит за смартфоном: добыча кобальта и лития, детский и принудительный труд, электронные отходы. Каждый факт со ссылкой на источник и методом.",
- "og_description_en": "What lies behind a smartphone: cobalt and lithium mining, child and forced labour, e-waste. Every fact with a source and method.",
+ "description": "Что стоит за привычными вещами: смартфон (добыча кобальта и лития, детский и принудительный труд, отходы) и «чистые» страны (выбросы, законы, леса, отходы). Только официальные данные, у каждого факта — источник.",
+ "og_description_en": "What lies behind everyday things: the smartphone (cobalt and lithium mining, child and forced labour, e-waste) and “clean” countries (emissions, laws, forests, waste). Official data only, every fact sourced.",
  "theme_light": "#ffffff",
- "theme_dark": "#14120f"
+ "theme_dark": "#14120f",
+ "report": {
+  "text": "",
+  "href": ""
+ },
+ "_report": "«Нашли ошибку в цифрах?»: text — что показать (например, почта), href — mailto:… или https://… Пусто — блока нет нигде. Одно место для обеих сборок."
 }

@@ -465,7 +465,6 @@
  "Данные перепроверены 21.11.2026. Каждая цифра сверена хотя бы с одним первичным документом: доклад ведомства, международной организации, суда, регулятора или рецензируемая статья. Где источники расходятся, указан диапазон. Прогнозы помечены отдельно. Что не удалось подтвердить, так и названо.": "Data rechecked on 21 Nov 2026. Every figure was checked against at least one primary document: a report by a government agency, an international organization, a court or a regulator, or a peer-reviewed article. Where sources differ, a range is given. Forecasts are labeled separately. Anything we could not confirm is labeled as such.",
  "Ограничения: часть отчётов (ASPI, Amnesty, ООН, RAID) мы читали по официальным страницам и пересказам крупных СМИ, а не построчно. Данные о детском труде (2014) и уйгурах (2020) не самые свежие.": "Limitations: we read some reports (ASPI, Amnesty, UN, RAID) through their official pages and major media summaries rather than line by line. The data on child labor (2014) and Uyghurs (2020) are not the most recent.",
  "Соседние главы": "Adjacent chapters",
- "Chain of Consequences · раздел «Смартфон» · данные на 21 ноября 2026 года": "Chain of Consequences · Smartphone section · data as of 21 November 2026",
  "Пробы мочи у 351 человека: жители районов у рудников и плавилен и контрольная группа в 400 км от них. 17 элементов, масс-спектрометрия.": "Urine samples from 351 people: residents of areas near mines and smelters and a control group 400 km away. 17 elements, mass spectrometry.",
  "Язык": "Language",
  "← Назад": "← Back",
@@ -1344,5 +1343,7 @@
  "Выберите страну вверху": "Choose a country above",
  "Подробная карточка →": "Detailed card →",
  "ЮАР": "South Africa",
- "Лес в 2025 году: %a тыс. га.": "Forest in 2025: %a thousand ha."
+ "Лес в 2025 году: %a тыс. га.": "Forest in 2025: %a thousand ha.",
+ "Chain of Consequences · «Смартфон» и «Страны» · данные на ноябрь 2026 года": "Chain of Consequences · Smartphone and Countries · data as of November 2026",
+ "Нашли ошибку в цифрах?": "Found an error in the figures?"
 }

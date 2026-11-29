@@ -68,10 +68,12 @@ def build(root, rd, write, fonts, css, body, js):
     if url:  # абсолютные адреса нужны соцсетям; заполняются, когда известен домен
         meta += ['<link rel="canonical" href="%s/">' % esc(url),
                  '<meta property="og:url" content="%s/">' % esc(url)]
-        if os.path.exists(os.path.join(root, 'src', 'site', 'static', 'og.png')):
-            meta += ['<meta property="og:image" content="%s/og.png">' % esc(url),
+        if os.path.exists(os.path.join(root, 'src', 'site', 'static', 'og-preview.png')):  # tools/gen/make_og.py
+            meta += ['<meta property="og:image" content="%s/og-preview.png">' % esc(url),
                      '<meta property="og:image:width" content="1200">',
-                     '<meta property="og:image:height" content="630">']
+                     '<meta property="og:image:height" content="630">',
+                     '<meta property="og:image:alt" content="%s">' % esc(cfg['title']),
+                     '<meta name="twitter:image" content="%s/og-preview.png">' % esc(url)]
     page = ('<!doctype html>\n<html lang="%s">\n<head>\n' % cfg['lang'] + '\n'.join(meta) + '\n' + noscript + '\n'
             + '<style>' + RESET + '</style>\n<style>\n' + fonts + '\n</style>\n<style>\n' + css + '</style>\n'
             + '</head>\n<body>\n' + body + '<script>' + script + '</script>\n</body>\n</html>\n')

@@ -829,3 +829,6 @@ footer { padding-block: 40px 56px; font-size: 13px; color: var(--muted); }
 :root[data-fx="fast"] .pile .pi, :root[data-fx="fast"] .plast.go .plsvg .pa { animation: none; }
 :root[data-fx="fast"] .mixb .mx, :root[data-fx="fast"] .sqsvg rect, :root[data-fx="fast"] .rb { transition: none; }
 @media (prefers-reduced-motion: reduce) { .pile .pi, .plast.go .plsvg .pa { animation: none; } .mixb .mx, .sqsvg rect, .rb { transition: none; } }
+/* «Нашли ошибку в цифрах?» в подвале (адрес — src/site/site.json, поле report) */
+.foot-report { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.foot-report a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

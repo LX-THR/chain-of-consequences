@@ -1,4 +1,4 @@
-"""Одноразово: цифры по всем странам мира → assets/world-data.json.
+"""Генератор: цифры по всем странам мира → assets/world-data.json.
 
 Источники (официальные базы, выгрузки Our World in Data):
   Global Carbon Budget 2026 — выбросы на человека (2025, 2024), след потребления (2024), накопленные с 1750 года;
@@ -7,7 +7,7 @@
   ФАО ООН — площадь лесов (2000 и 2025);
   ООН, Global E-waste Monitor 2024, таблица A2.4 — электроотходы (2022), регион, закон.
 
-Запуск: python3 -I tools/patches/make_world.py <папка с csv> <папка со старыми csv> <gem.txt> assets/world-data.json
+Запуск: python3 -I tools/gen/make_world.py <папка с csv> <папка со старыми csv> <gem.txt> assets/world-data.json
 """
 import csv
 import json
